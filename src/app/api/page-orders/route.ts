@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
+import { isAdminRequest } from "@/lib/admin-auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 import type { PageMenuType, PageOrderData } from "@/lib/page-order";
 import type { CatalogOrderType, LocalizedText, ProductColor } from "@/lib/catalog-schema";
 import type { CafeTheme } from "@/lib/cafe-themes";
@@ -26,6 +28,13 @@ function localized(value: unknown): LocalizedText {
 // Writes ONLY to the isolated "pageOrders" collection; never touches profiles/cafes/orders.
 export async function POST(req: NextRequest) {
   try {
+    const rate = checkRateLimit(req, "page-order", 30, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
     const body = (await req.json()) as Record<string, unknown>;
     const placeName = str(body.placeName, 200);
     const customerName = str(body.customerName, 200);
@@ -112,8 +121,11 @@ export async function POST(req: NextRequest) {
 }
 
 // GET /api/page-orders — used by the admin dashboard orders tab.
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const db = getAdminDb();
     const snapshot = await db.collection("pageOrders").orderBy("createdAt", "desc").limit(200).get();
     const orders = snapshot.docs.map((d) => {

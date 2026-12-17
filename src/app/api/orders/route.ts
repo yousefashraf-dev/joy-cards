@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rate = checkRateLimit(req, "profile-order", 30, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
     const body = await req.json();
     const { customerName, displayName, logo, theme, productType, socialLinks, digitalCardsFields, autoTapFields, businessTapFields } = body;
 

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
 import { normalizeCategories } from "@/lib/category-icons";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const body = await req.json();
     const db = getAdminDb();
     const docRef = await db.collection("menus").add({
@@ -51,9 +55,13 @@ export async function GET(req: NextRequest) {
           sizes: (i.sizes as { label: string; price: string }[] | undefined) || (i.prices as { label: string; price: string }[] | undefined) || [],
         })),
         theme: data.theme || "cafe",
-        adminPin: data.adminPin || null,
+        hasAdminPin: !!(data.adminPin && String(data.adminPin).trim()),
         createdAt: data.createdAt?.toMillis() || Date.now(),
       });
+    }
+
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const snapshot = await db

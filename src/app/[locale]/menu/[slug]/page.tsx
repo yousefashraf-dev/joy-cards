@@ -679,7 +679,7 @@ export default function MenuPage() {
   );
 
   const handleLockClick = useCallback(() => {
-    if (!menu?.adminPin) {
+    if (!menu?.hasAdminPin) {
       flashNotice("error", "لم يتم تعيين كلمة سر لهذا المنيو من لوحة التحكم");
       return;
     }
@@ -691,20 +691,30 @@ export default function MenuPage() {
     setPinInput("");
     setPinError("");
     setShowPinModal(true);
-  }, [menu?.adminPin, isAdminMode, adminAuthKey, flashNotice]);
+  }, [menu?.hasAdminPin, isAdminMode, adminAuthKey, flashNotice]);
 
-  const handlePinSubmit = useCallback(() => {
-    if (pinInput === (menu?.adminPin || "")) {
-      setIsAdminMode(true);
-      if (adminAuthKey) sessionStorage.setItem(adminAuthKey, "true");
-      setShowPinModal(false);
-      setPinInput("");
-      setPinError("");
-      flashNotice("success", "وضع التعديل نشط");
-    } else {
-      setPinError("كلمة السر غير صحيحة");
+  const handlePinSubmit = useCallback(async () => {
+    if (!menu?.id) return;
+    try {
+      const res = await fetch(`/api/menus/${menu.id}/verify-pin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pinInput }),
+      });
+      if (res.ok) {
+        setIsAdminMode(true);
+        if (adminAuthKey) sessionStorage.setItem(adminAuthKey, "true");
+        setShowPinModal(false);
+        setPinInput("");
+        setPinError("");
+        flashNotice("success", "وضع التعديل نشط");
+      } else {
+        setPinError("كلمة السر غير صحيحة");
+      }
+    } catch {
+      setPinError("حدث خطأ، حاول تاني");
     }
-  }, [pinInput, menu?.adminPin, adminAuthKey, flashNotice]);
+  }, [pinInput, menu?.id, adminAuthKey, flashNotice]);
 
   const exitAdminMode = useCallback(() => {
     setIsAdminMode(false);
@@ -1142,7 +1152,7 @@ export default function MenuPage() {
                 maxLength={6}
                 value={pinInput}
                 onChange={(e) => { setPinInput(e.target.value); setPinError(""); }}
-                onKeyDown={(e) => e.key === "Enter" && handlePinSubmit()}
+                onKeyDown={(e) => e.key === "Enter" && void handlePinSubmit()}
                 autoFocus
                 className="w-full px-4 py-3 rounded-lg text-center text-lg tracking-[0.3em] text-white outline-none mb-3"
                 style={{ background: "rgba(255,255,255,0.08)", border: `1px solid ${pinError ? "rgba(248,113,113,0.6)" : `${accent}40`}` }}

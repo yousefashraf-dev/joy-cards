@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function GET(
   _req: NextRequest,
@@ -15,24 +16,14 @@ export async function GET(
     }
 
     const data = doc.data()!;
+    if (data.active === false) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
     return NextResponse.json({
       id: doc.id,
       title: data.title,
-      message: data.message,
-      password: data.password,
-      senderName: data.senderName || "",
-      recipientName: data.recipientName || "",
-      musicUrl: data.musicUrl || "",
-      coverPhoto: data.coverPhoto || "",
-      caption: data.caption || "",
-      startDate: data.startDate || "",
-      confessionDate: data.confessionDate || "",
-      confessionLabel: data.confessionLabel || "",
-      photos: data.photos || [],
-      finalLetter: data.finalLetter || "",
       active: data.active,
-      createdAt: data.createdAt?.toMillis() || Date.now(),
-      createdVia: data.createdVia || "admin",
+      requiresPassword: true,
     });
   } catch (error) {
     console.error("API GET /surprises/[id] error:", error);
@@ -48,6 +39,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const { id } = await params;
     const body = await req.json();
     const db = getAdminDb();
@@ -63,10 +57,13 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const { id } = await params;
     const db = getAdminDb();
     await db.collection("surprises").doc(id).delete();

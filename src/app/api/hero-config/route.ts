@@ -1,19 +1,12 @@
 import { NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
-import { isValidAdminPassword } from "@/lib/admin-auth";
+import { isAdminRequest } from "@/lib/admin-auth";
 import {
   DEFAULT_HERO_INTERVAL_SECONDS,
   clampHeroInterval,
 } from "@/lib/hero";
 
 export const dynamic = "force-dynamic";
-
-function requestPassword(request: Request): string | null {
-  return (
-    request.headers.get("x-admin-password") ||
-    new URL(request.url).searchParams.get("password")
-  );
-}
 
 // GET /api/hero-config — public, read-only.
 export async function GET() {
@@ -36,7 +29,7 @@ export async function GET() {
 // POST /api/hero-config — protected.
 export async function POST(request: Request) {
   try {
-    if (!isValidAdminPassword(requestPassword(request))) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

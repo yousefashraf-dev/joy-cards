@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, LogOut, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon } from "lucide-react";
 import CafeForm from "@/components/admin/CafeForm";
@@ -22,18 +21,29 @@ import type { Product } from "@/lib/product-schema";
 import type { MenuDocument } from "@/lib/menu-schema";
 import type { Surprise } from "@/lib/surprise-schema";
 
-const ADMIN_PASSWORD = "oreo2552000";
-
 export default function AdminDashboardPage() {
   const t = useTranslations("admin");
   const locale = useLocale();
-  const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders" | "hero" | "page-orders">("cafes");
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAuthenticated(sessionStorage.getItem("admin_auth") === "true");
+    let active = true;
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { authenticated: false }))
+      .then((data) => {
+        if (active) setAuthenticated(!!data?.authenticated);
+      })
+      .catch(() => {
+        if (active) setAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -80,24 +90,37 @@ export default function AdminDashboardPage() {
     }
   }, [authenticated, activeTab, refreshKey]);
 
-  const handleLogin = useCallback(() => {
-    if (password === ADMIN_PASSWORD) {
-      sessionStorage.setItem("admin_auth", "true");
-      setAuthenticated(true);
-      setError("");
-    } else {
+  const handleLogin = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        setAuthenticated(true);
+        setPassword("");
+        setError("");
+      } else {
+        setError(t("loginError"));
+      }
+    } catch {
       setError(t("loginError"));
     }
   }, [password, t]);
 
-  const handleLogout = useCallback(() => {
-    sessionStorage.removeItem("admin_auth");
-    router.back();
-  }, [router]);
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } catch {
+      // ignore network errors while logging out
+    }
+    setAuthenticated(false);
+  }, []);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === "Enter") handleLogin();
+      if (e.key === "Enter") void handleLogin();
     },
     [handleLogin]
   );
@@ -144,6 +167,10 @@ export default function AdminDashboardPage() {
   }, []);
 
   if (locale !== "ar") return null;
+
+  if (!authChecked) {
+    return <div className="admin-shell min-h-screen bg-[#F5F5F7]" />;
+  }
 
   if (!authenticated) {
     return (

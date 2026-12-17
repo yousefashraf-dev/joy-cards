@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
+import { isAdminRequest, isMenuRequestAuthorized } from "@/lib/admin-auth";
 
 export async function PUT(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const body = await _req.json();
+    if (!isMenuRequestAuthorized(req, id)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const body = await req.json();
     const db = getAdminDb();
     await db.collection("menus").doc(id).update(body);
     return NextResponse.json({ success: true });
@@ -21,11 +25,14 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const db = getAdminDb();
     await db.collection("menus").doc(id).delete();
     return NextResponse.json({ success: true });

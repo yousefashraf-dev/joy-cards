@@ -14,7 +14,6 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { ADMIN_PASSWORD } from "@/lib/admin-auth";
 import {
   DEFAULT_HERO_INTERVAL_SECONDS,
   MAX_HERO_INTERVAL_SECONDS,
@@ -59,10 +58,6 @@ function toForm(slide: HeroSlide): SlideForm {
   };
 }
 
-function adminHeaders(extra?: HeadersInit): HeadersInit {
-  return { ...(extra || {}), "x-admin-password": ADMIN_PASSWORD };
-}
-
 export default function HeroSliderManagement() {
   const t = useTranslations("admin");
 
@@ -89,10 +84,7 @@ export default function HeroSliderManagement() {
     setLoading(true);
     try {
       const [slidesRes, configRes] = await Promise.all([
-        fetch("/api/hero-slides?all=1", {
-          cache: "no-store",
-          headers: adminHeaders(),
-        }),
+        fetch("/api/hero-slides?all=1", { cache: "no-store" }),
         fetch("/api/hero-config", { cache: "no-store" }),
       ]);
 
@@ -158,7 +150,7 @@ export default function HeroSliderManagement() {
       const imageUrl = file ? await uploadFile(file) : form.imageUrl.trim();
       const response = await fetch("/api/hero-slides", {
         method: "POST",
-        headers: adminHeaders({ "Content-Type": "application/json" }),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           imageUrl,
           eyebrow: form.eyebrow,
@@ -189,7 +181,7 @@ export default function HeroSliderManagement() {
       const imageUrl = editFile ? await uploadFile(editFile) : editForm.imageUrl.trim();
       const response = await fetch(`/api/hero-slides/${editing.id}`, {
         method: "PATCH",
-        headers: adminHeaders({ "Content-Type": "application/json" }),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           imageUrl,
           eyebrow: editForm.eyebrow,
@@ -217,7 +209,7 @@ export default function HeroSliderManagement() {
     try {
       const response = await fetch(`/api/hero-slides/${slide.id}`, {
         method: "PATCH",
-        headers: adminHeaders({ "Content-Type": "application/json" }),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active: !slide.active }),
       });
       if (!response.ok) throw new Error("Toggle failed");
@@ -238,7 +230,6 @@ export default function HeroSliderManagement() {
     try {
       const response = await fetch(`/api/hero-slides/${slide.id}`, {
         method: "DELETE",
-        headers: adminHeaders(),
       });
       if (!response.ok) throw new Error("Delete failed");
       await load();
@@ -263,7 +254,7 @@ export default function HeroSliderManagement() {
         reordered.map((item, order) =>
           fetch(`/api/hero-slides/${item.id}`, {
             method: "PATCH",
-            headers: adminHeaders({ "Content-Type": "application/json" }),
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ order }),
           })
         )
@@ -283,7 +274,7 @@ export default function HeroSliderManagement() {
     try {
       const response = await fetch("/api/hero-config", {
         method: "POST",
-        headers: adminHeaders({ "Content-Type": "application/json" }),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ intervalSeconds: value }),
       });
       if (!response.ok) throw new Error("Save failed");

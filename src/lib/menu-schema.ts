@@ -25,6 +25,7 @@ export interface MenuDocument {
   items: MenuItem[];
   theme: CafeTheme;
   adminPin?: string;
+  hasAdminPin?: boolean;
   createdAt?: number;
 }
 

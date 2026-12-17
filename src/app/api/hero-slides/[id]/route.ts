@@ -1,15 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
-import { isValidAdminPassword } from "@/lib/admin-auth";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
-
-function requestPassword(request: Request): string | null {
-  return (
-    request.headers.get("x-admin-password") ||
-    new URL(request.url).searchParams.get("password")
-  );
-}
 
 // PATCH /api/hero-slides/[id] — protected
 export async function PATCH(
@@ -17,7 +10,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!isValidAdminPassword(requestPassword(request))) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -59,7 +52,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!isValidAdminPassword(requestPassword(request))) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

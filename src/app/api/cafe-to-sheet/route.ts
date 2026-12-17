@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 const GAS_CAFE_URL =
   process.env.NEXT_PUBLIC_GAS_CAFE_URL ||
@@ -7,6 +8,9 @@ const GAS_CAFE_URL =
 
 export async function POST(request: Request) {
   try {
+    if (!isAdminRequest(request)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const body = await request.json();
 
     const payload = {

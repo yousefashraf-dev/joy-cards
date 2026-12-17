@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
-import { isValidAdminPassword } from "@/lib/admin-auth";
+import { isAdminRequest } from "@/lib/admin-auth";
 import type { HeroSlide } from "@/lib/hero";
 
 export const dynamic = "force-dynamic";
-
-function requestPassword(request: Request): string | null {
-  return (
-    request.headers.get("x-admin-password") ||
-    new URL(request.url).searchParams.get("password")
-  );
-}
 
 function toSlide(id: string, data: Record<string, unknown>): HeroSlide {
   return {
@@ -28,7 +21,7 @@ function toSlide(id: string, data: Record<string, unknown>): HeroSlide {
 }
 
 // GET /api/hero-slides
-// Public: active slides only. Dashboard can pass ?all=1 with the admin password.
+// Public: active slides only. Dashboard can pass ?all=1 with an admin session cookie.
 export async function GET(request: Request) {
   try {
     const db = getAdminDb();
@@ -38,7 +31,7 @@ export async function GET(request: Request) {
 
     const url = new URL(request.url);
     const wantsAll = url.searchParams.get("all") === "1";
-    const canSeeAll = wantsAll && isValidAdminPassword(requestPassword(request));
+    const canSeeAll = wantsAll && isAdminRequest(request);
 
     return NextResponse.json({
       slides: canSeeAll ? slides : slides.filter((slide) => slide.active),
@@ -53,7 +46,7 @@ export async function GET(request: Request) {
 // POST /api/hero-slides — protected
 export async function POST(request: Request) {
   try {
-    if (!isValidAdminPassword(requestPassword(request))) {
+    if (!isAdminRequest(request)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

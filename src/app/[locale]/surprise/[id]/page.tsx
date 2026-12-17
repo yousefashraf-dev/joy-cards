@@ -9,7 +9,7 @@ import { seededRandom } from "@/lib/seeded-random";
 interface SurpriseData {
   title: string;
   message: string;
-  password: string;
+  password?: string;
   senderName: string;
   recipientName: string;
   musicUrl: string;
@@ -130,9 +130,10 @@ export default function SurprisePage() {
       audioRef.current = new Audio(data.musicUrl);
       audioRef.current.loop = true;
       audioRef.current.volume = 0.5;
+      if (unlocked) audioRef.current.play().catch(() => {});
     }
     return () => { audioRef.current?.pause(); audioRef.current = null; };
-  }, [data?.musicUrl]);
+  }, [data?.musicUrl, unlocked]);
 
   const handleRunaway = useCallback(() => {
     const maxX = 120;
@@ -143,18 +144,28 @@ export default function SurprisePage() {
     setRunawayCount((c) => c + 1);
   }, []);
 
-  const handlePasswordSubmit = useCallback(() => {
+  const handlePasswordSubmit = useCallback(async () => {
     if (!data) return;
-    if (password.trim().toLowerCase() === data.password.toLowerCase()) {
-      setError("");
-      audioRef.current?.play().catch(() => {});
-      setUnlocked(true);
-    } else {
-      setError("كلمة السر خاطئة! 💔");
-      setShake(true);
-      setTimeout(() => setShake(false), 600);
+    try {
+      const res = await fetch(`/api/surprises/${id}/unlock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        const fullData = await res.json();
+        setData(fullData);
+        setError("");
+        setUnlocked(true);
+      } else {
+        setError("كلمة السر خاطئة! 💔");
+        setShake(true);
+        setTimeout(() => setShake(false), 600);
+      }
+    } catch {
+      setError("حصلت مشكلة، حاول تاني");
     }
-  }, [password, data]);
+  }, [password, data, id]);
 
   const fireConfetti = useCallback(() => {
     const colors = ["#f43f5e", "#ec4899", "#d946ef", "#fbbf24", "#fb7185", "#fda4af"];
@@ -214,12 +225,12 @@ export default function SurprisePage() {
             <div className="space-y-4">
               <motion.div animate={shake ? { x: [-12, 12, -12, 12, 0] } : {}} transition={{ duration: 0.4 }}>
                 <input type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }}
-                  onKeyDown={(e) => e.key === "Enter" && handlePasswordSubmit()}
+                  onKeyDown={(e) => e.key === "Enter" && void handlePasswordSubmit()}
                   placeholder="أدخل كلمة السر 🔑"
                   className="w-full px-5 py-4 rounded-2xl bg-white/[0.06] border border-white/[0.1] text-white text-center text-lg tracking-[0.3em] placeholder:text-white/20 placeholder:tracking-widest focus:outline-none focus:border-pink-400/40 focus:bg-white/[0.08] focus:shadow-[0_0_30px_rgba(244,63,94,0.15)] transition-all duration-500" autoFocus />
               </motion.div>
               {error && <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="text-rose-300/90 text-sm font-medium">{error}</motion.p>}
-              <button onClick={handlePasswordSubmit}
+              <button onClick={() => void handlePasswordSubmit()}
                 className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 text-white font-bold text-lg shadow-[0_0_40px_rgba(244,63,94,0.3)] hover:shadow-[0_0_50px_rgba(244,63,94,0.4)] active:scale-[0.97] transition-all duration-300">
                 افتح المفاجأة ✨
               </button>

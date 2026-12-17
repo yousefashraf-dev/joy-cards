@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -11,7 +12,19 @@ cloudinary.config({
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData();
+    const rate = checkRateLimit(request, "upload", 80, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many uploads, please try again later." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfter) } }
+      );
+    }
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
     const file = formData.get("file") as File | null;
 
     if (!file) {

@@ -1,6 +1,6 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { Inter, Noto_Kufi_Arabic, Dancing_Script, Playfair_Display, Cairo, Outfit } from "next/font/google";
+import { Inter, Noto_Kufi_Arabic, Dancing_Script, Playfair_Display, Cairo, Outfit, Space_Grotesk } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 
@@ -40,6 +40,12 @@ const outfit = Outfit({
   display: "swap",
 });
 
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
 export const viewport = {
   width: "device-width",
   initialScale: 1,
@@ -72,7 +78,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={isRtl ? "rtl" : "ltr"}
-      className={`${inter.variable} ${notoKufi.variable} ${dancingScript.variable} ${playfairDisplay.variable} ${cairo.variable} ${outfit.variable} h-full antialiased`}
+      className={`${inter.variable} ${notoKufi.variable} ${dancingScript.variable} ${playfairDisplay.variable} ${cairo.variable} ${outfit.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-matte-black text-slate-light font-sans" suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>

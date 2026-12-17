@@ -1,22 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import { ShoppingBag, Check, Crown } from "lucide-react";
 import type { CatalogProduct } from "@/lib/catalog-schema";
 import { categoryHasColors } from "@/lib/catalog-schema";
-import dynamic from "next/dynamic";
 import { useCatalog } from "@/lib/use-catalog";
 import { getShopProducts } from "@/lib/catalog-data";
-const SmartOrderModal = dynamic(() => import("./SmartOrderModal"), { ssr: false, loading: () => null });
+import { Link } from "@/i18n/routing";
 
 export default function ShopCatalog() {
   const t = useTranslations("shop");
   const tc = useTranslations("currency");
   const { products, loading } = useCatalog();
   const locale = useLocale() as "ar" | "en";
-  const [orderProductId, setOrderProductId] = useState<string | null>(null);
 
   const sorted = useMemo(() => getShopProducts(products), [products]);
 
@@ -65,9 +63,9 @@ export default function ShopCatalog() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="group card-solid rounded-2xl overflow-hidden h-full flex flex-col hover:border-gold/40 hover:shadow-[0_0_35px_rgba(104,176,183,0.15)] transition-all duration-500"
+              className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E5E5EA] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D2D2D7] hover:shadow-[0_18px_50px_rgba(0,0,0,0.08)]"
             >
-              <div className="relative h-56 overflow-hidden bg-matte-dark flex items-center justify-center p-4">
+              <div className="relative flex h-56 items-center justify-center overflow-hidden bg-[#F5F5F7] p-4">
                 {product.images?.[0] ? (
                   <img
                     src={product.images[0]}
@@ -80,52 +78,52 @@ export default function ShopCatalog() {
                   </div>
                 )}
                 {isFirst(product) && (
-                  <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-gold/20 border border-gold/50 flex items-center gap-1">
-                    <Crown className="w-3 h-3 text-gold" />
-                    <span className="text-[10px] font-bold text-gold">{t("bestseller")}</span>
+                  <span className="absolute start-3 top-3 flex items-center gap-1 rounded-full border border-black/10 bg-white/95 px-2.5 py-1 backdrop-blur">
+                    <Crown className="h-3 w-3 text-[#1D1D1F]" />
+                    <span className="text-[10px] font-bold text-[#1D1D1F]">{t("bestseller")}</span>
                   </span>
                 )}
                 {discount > 0 && (
                   <span className="badge-discount absolute top-3 end-3">{t("discountBadge", { p: discount })}</span>
                 )}
                 {hasColors && product.available_colors && (
-                  <div className="absolute bottom-2.5 end-2.5 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/40 border border-white/10">
+                  <div className="absolute bottom-2.5 end-2.5 flex items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-2 py-1 backdrop-blur">
                     {product.available_colors.slice(0, 4).map((c) => (
-                      <span key={c} className={`w-2.5 h-2.5 rounded-full border border-white/20 ${c === "transparent" ? "swatch-transparent" : c === "silver" ? "swatch-silver" : c === "black" ? "swatch-black" : "swatch-white"}`} />
+                      <span key={c} className={`w-2.5 h-2.5 rounded-full border border-black/15 ${c === "transparent" ? "swatch-transparent" : c === "silver" ? "swatch-silver" : c === "black" ? "swatch-black" : "swatch-white"}`} />
                     ))}
-                    <span className="text-[9px] text-slate-muted font-semibold">{t("colorHint")}</span>
+                    <span className="text-[9px] font-semibold text-[#6E6E73]">{t("colorHint")}</span>
                   </div>
                 )}
               </div>
 
               <div className="p-5 flex flex-col flex-1">
-                <h3 className="text-lg font-bold text-slate-light mb-1">{product.name[locale]}</h3>
-                <p className="text-xs text-gold/80 font-semibold mb-2">{product.tagline[locale]}</p>
+                <h3 className="mb-1 font-brand text-lg font-semibold tracking-tight text-[#1D1D1F]">{product.name[locale]}</h3>
+                <p className="mb-2 text-xs font-semibold text-[#6E6E73]">{product.tagline[locale]}</p>
                 <ul className="space-y-1.5 mb-4 flex-1">
                   {product.features.slice(0, 3).map((f, fi) => (
-                    <li key={fi} className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-muted/90">
-                      <Check className="w-3.5 h-3.5 text-success mt-0.5 shrink-0" />
+                    <li key={fi} className="flex items-start gap-1.5 text-xs leading-relaxed text-[#6E6E73]">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1D1D1F]" />
                       <span className="min-w-0 break-words">{f[locale]}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2 mb-4">
-                  <p className="text-[10px] font-bold text-slate-muted uppercase tracking-wide">{t("pricingTitle")}</p>
+                <div className="mb-4 space-y-2 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#6E6E73]">{t("pricingTitle")}</p>
                   {product.discount_tiers.map((tier) => {
                     const unit = Math.round(product.base_price * (1 - tier.discountPercent / 100));
                     return (
                       <div key={tier.minQty} className="flex items-center justify-between text-sm">
-                        <span className="text-slate-muted">
+                        <span className="text-[#6E6E73]">
                           {tier.minQty === 1 ? t("tierSingular") : t("tierCount", { min: tier.minQty })}
                         </span>
                         <span className="flex items-center gap-2">
                           {tier.discountPercent > 0 ? (
                             <span className="text-[10px] font-bold text-success">{t("discountBadge", { p: tier.discountPercent })}</span>
                           ) : (
-                            <span className="text-[10px] text-slate-muted/60">{t("noDiscount")}</span>
+                            <span className="text-[10px] text-[#86868B]">{t("noDiscount")}</span>
                           )}
-                          <span className="font-bold text-slate-light">
+                          <span className="font-bold text-[#1D1D1F]">
                             <bdi>{unit}</bdi> {tc("egp")}
                           </span>
                         </span>
@@ -134,28 +132,22 @@ export default function ShopCatalog() {
                   })}
                 </div>
 
-                <button
-                  onClick={() => setOrderProductId(product.id)}
-                  className="w-full py-3 rounded-xl bg-gradient-gold text-matte-dark font-black text-sm hover:shadow-[0_0_30px_rgba(104,176,183,0.35)] hover:scale-[1.02] active:scale-[0.98] transition-all"
+                <Link
+                  href={`/order?product=${product.id}`}
+                  className="block w-full rounded-full bg-[#1D1D1F] py-3 text-center text-sm font-bold text-white transition-all hover:bg-black active:scale-[0.98]"
                 >
                   {t("orderNow")}
-                </button>
+                </Link>
               </div>
             </motion.article>
           );
         })}
       </div>
 
-      <p className="text-center text-xs text-slate-muted/70 mt-6">
+      <p className="mt-6 text-center text-xs text-[#86868B]">
         {t("contactForShipping")}
       </p>
 
-      <SmartOrderModal
-        open={!!orderProductId}
-        onClose={() => setOrderProductId(null)}
-        initialProductId={orderProductId}
-        allowProductSwitch
-      />
     </>
   );
 }

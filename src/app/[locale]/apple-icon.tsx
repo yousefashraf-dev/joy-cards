@@ -10,8 +10,8 @@ export default function AppleIcon() {
         style={{
           width: 180,
           height: 180,
-          borderRadius: 32,
-          background: "linear-gradient(135deg, #1A237E, #D50000)",
+          borderRadius: 40,
+          background: "linear-gradient(145deg, #2A2A2D 0%, #101012 45%, #000000 100%)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -20,13 +20,13 @@ export default function AppleIcon() {
       >
         <span
           style={{
-            fontSize: 110,
+            fontSize: 36,
             fontWeight: 900,
-            color: "#ECEFF1",
-            letterSpacing: "-2",
+            color: "#FFFFFF",
+            letterSpacing: 1.5,
           }}
         >
-          G
+          GO TAP
         </span>
       </div>
     ),

@@ -17,11 +17,11 @@ export default function HowItWorksSection() {
   const tilt = useTilt(7);
 
   return (
-    <section className="py-20 lg:py-28 bg-matte-dark/50">
+    <section className="bg-white py-10 sm:py-16 lg:py-24">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading title={t("title")} />
+        <SectionHeading title={t("title")} compact />
 
-        <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
+        <div className="grid grid-cols-3 gap-3 sm:gap-6 md:gap-10">
           {steps.map((step, i) => {
             const Icon = step.icon;
             return (
@@ -35,18 +35,15 @@ export default function HowItWorksSection() {
                 transition={{ duration: 0.5, delay: i * 0.2 }}
                 style={{ transformStyle: "preserve-3d", willChange: "transform" }}
               >
-                <div className="w-20 h-20 rounded-2xl card-solid flex items-center justify-center mx-auto mb-6">
-                  <Icon className="w-10 h-10 text-gold" />
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] sm:mb-5 sm:h-16 sm:w-16 md:h-20 md:w-20 md:rounded-3xl">
+                  <Icon className="h-5 w-5 text-[#1D1D1F] sm:h-7 sm:w-7 md:h-9 md:w-9" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-light mb-3">
+                <h3 className="mb-1.5 font-brand text-sm font-semibold tracking-tight text-[#1D1D1F] sm:mb-2.5 sm:text-lg md:text-xl">
                   {t(`${step.key}`)}
                 </h3>
-                <p className="text-slate-muted text-sm leading-relaxed max-w-xs mx-auto">
+                <p className="mx-auto max-w-xs break-words text-xs leading-relaxed text-[#6E6E73] sm:text-sm">
                   {t(`${step.key}Desc`)}
                 </p>
-                {i < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-10 left-[60%] w-[60%] h-px bg-gradient-to-r from-gold/30 to-transparent" />
-                )}
               </motion.div>
             );
           })}

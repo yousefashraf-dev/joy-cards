@@ -1,4 +1,16 @@
-export type CafeTheme = "cafe" | "restaurant" | "cafe-restaurant" | "flowers" | "vape" | "standard" | "premium" | "tree";
+export type CafeTheme =
+  | "cafe"
+  | "restaurant"
+  | "cafe-restaurant"
+  | "flowers"
+  | "vape"
+  | "standard"
+  | "premium"
+  | "tree"
+  | "emerald"
+  | "rose"
+  | "ocean"
+  | "royal";
 
 export interface CafeThemeConfig {
   label: { ar: string; en: string };
@@ -14,7 +26,7 @@ export interface CafeThemeConfig {
 
 export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
   cafe: {
-    label: { ar: "كافيه", en: "Cafe" },
+    label: { ar: "Cafe", en: "Cafe" },
     icon: "☕",
     bg: "linear-gradient(to bottom, #1A1A1A, #1A1A1A, #0D0D0D)",
     bgLoading: "#1A1A1A",
@@ -24,7 +36,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
   },
   restaurant: {
-    label: { ar: "مطعم", en: "Restaurant" },
+    label: { ar: "Restaurant", en: "Restaurant" },
     icon: "🍽️",
     bg: "linear-gradient(to bottom, #1C1510, #15100D, #0D0A08)",
     bgLoading: "#1C1510",
@@ -34,7 +46,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
   },
   "cafe-restaurant": {
-    label: { ar: "كافيه ومطعم", en: "Cafe & Restaurant" },
+    label: { ar: "Cafe & Restaurant", en: "Cafe & Restaurant" },
     icon: "☕🍽️",
     bg: "linear-gradient(to bottom, #0A0A0C, #08080A, #040406)",
     bgLoading: "#0A0A0C",
@@ -45,7 +57,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
   },
   flowers: {
-    label: { ar: "ورد", en: "Flowers" },
+    label: { ar: "Flowers", en: "Flowers" },
     icon: "🌹",
     bg: "linear-gradient(to bottom, #0D0A0A, #140A0A, #0D0505)",
     bgLoading: "#0D0A0A",
@@ -55,7 +67,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
   },
   vape: {
-    label: { ar: "فيب", en: "Vape" },
+    label: { ar: "Vape", en: "Vape" },
     icon: "💨",
     bg: "linear-gradient(to bottom, #0A0A0A, #0D0D0D, #050505)",
     bgLoading: "#0A0A0A",
@@ -65,7 +77,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
   },
   standard: {
-    label: { ar: "ستاندرد", en: "Standard" },
+    label: { ar: "Standard", en: "Standard" },
     icon: "💼",
     bg: "linear-gradient(to bottom, #111827, #0f172a, #030712)",
     bgLoading: "#0f172a",
@@ -75,7 +87,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
   },
   premium: {
-    label: { ar: "بريميم", en: "Premium" },
+    label: { ar: "Premium", en: "Premium" },
     icon: "💎",
     bg: "linear-gradient(to bottom, #0F0D0A, #0C0A08, #060504)",
     bgLoading: "#0F0D0A",
@@ -86,7 +98,7 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     cardBg: "linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
   },
   tree: {
-    label: { ar: "غابة", en: "Tree" },
+    label: { ar: "Tree", en: "Tree" },
     icon: "🌳",
     bg: "linear-gradient(to bottom, #1A0F0A, #1E110B, #140B07)",
     bgLoading: "#1A0F0A",
@@ -95,5 +107,45 @@ export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
     decorationColor: "#E5C158",
     priceAccent: "#4CAF50",
     cardBg: "linear-gradient(145deg, rgba(42,24,18,0.92), rgba(30,17,11,0.95))",
+  },
+  emerald: {
+    label: { ar: "Emerald", en: "Emerald" },
+    icon: "🌿",
+    bg: "linear-gradient(to bottom, #062A22, #041D18, #02110E)",
+    bgLoading: "#062A22",
+    accent: "#7BE0BE",
+    ringOffset: "#062A22",
+    priceAccent: "#7BE0BE",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
+  },
+  rose: {
+    label: { ar: "Rose Gold", en: "Rose Gold" },
+    icon: "🌸",
+    bg: "linear-gradient(to bottom, #241219, #190C12, #0D0609)",
+    bgLoading: "#241219",
+    accent: "#F2B8C6",
+    ringOffset: "#241219",
+    priceAccent: "#F2B8C6",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
+  },
+  ocean: {
+    label: { ar: "Ocean", en: "Ocean" },
+    icon: "🌊",
+    bg: "linear-gradient(to bottom, #071C2C, #05131F, #020A12)",
+    bgLoading: "#071C2C",
+    accent: "#8AD4F0",
+    ringOffset: "#071C2C",
+    priceAccent: "#8AD4F0",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
+  },
+  royal: {
+    label: { ar: "Royal", en: "Royal" },
+    icon: "👑",
+    bg: "linear-gradient(to bottom, #161029, #0F0B1E, #070512)",
+    bgLoading: "#161029",
+    accent: "#E7C873",
+    ringOffset: "#161029",
+    priceAccent: "#E7C873",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
   },
 };

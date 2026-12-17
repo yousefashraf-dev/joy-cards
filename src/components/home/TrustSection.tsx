@@ -18,13 +18,12 @@ export default function TrustSection() {
   ];
 
   return (
-    <section id="trust" className="py-20 lg:py-24 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-gold/[0.04] to-transparent pointer-events-none" />
+    <section id="trust" className="relative overflow-hidden bg-white py-10 sm:py-16 lg:py-24">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <SectionHeading title={t("trustTitle")} subtitle={t("trustSub")} />
+        <SectionHeading title={t("trustTitle")} subtitle={t("trustSub")} compact />
 
-        <div className="card-solid rounded-3xl px-6 py-10 lg:py-12">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
+        <div className="rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] px-4 py-6 sm:rounded-3xl sm:px-6 sm:py-10 lg:py-12">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-8 lg:grid-cols-4 lg:gap-6">
             {stats.map((s, i) => {
               return (
                 <motion.div
@@ -34,17 +33,17 @@ export default function TrustSection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="flex flex-col items-center text-center gap-2"
+                  className="flex flex-col items-center text-center gap-1.5 sm:gap-2"
                   style={{ transformStyle: "preserve-3d", willChange: "transform" }}
                 >
                   <div className="flex items-center gap-1.5">
-                    {i === 2 && <Star className="w-4 h-4 fill-gold text-gold" />}
-                    {i === 0 && <Award className="w-4 h-4 text-gold" />}
-                    <span className="text-3xl lg:text-4xl font-black text-gradient-gold" dir="ltr">
+                    {i === 2 && <Star className="h-3.5 w-3.5 fill-[#1D1D1F] text-[#1D1D1F] sm:h-4 sm:w-4" />}
+                    {i === 0 && <Award className="h-3.5 w-3.5 text-[#1D1D1F] sm:h-4 sm:w-4" />}
+                    <span className="font-brand text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl lg:text-4xl" dir="ltr">
                       {s.v}
                     </span>
                   </div>
-                  <span className="text-xs sm:text-sm text-slate-muted">{s.l}</span>
+                  <span className="text-[11px] text-[#6E6E73] sm:text-sm">{s.l}</span>
                 </motion.div>
               );
             })}

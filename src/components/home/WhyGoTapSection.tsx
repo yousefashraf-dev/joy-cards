@@ -18,11 +18,11 @@ export default function WhyGoTapSection() {
   const tilt = useTilt(8);
 
   return (
-    <section id="why-gotap" className="py-20 lg:py-28 bg-matte-dark/40">
+    <section id="why-gotap" className="bg-[#F5F5F7] py-10 sm:py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading title={t("whyTitle")} subtitle={t("whySub")} />
+        <SectionHeading title={t("whyTitle")} subtitle={t("whySub")} compact />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
           {items.map((item, i) => {
             const Icon = item.icon;
             return (
@@ -33,16 +33,16 @@ export default function WhyGoTapSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="group card-solid rounded-2xl p-6 hover:border-gold/40 transition-all duration-500"
+                className="group rounded-2xl border border-[#E5E5EA] bg-white p-4 transition-all duration-500 hover:-translate-y-0.5 hover:border-[#D2D2D7] hover:shadow-[0_16px_44px_rgba(0,0,0,0.06)] sm:rounded-3xl sm:p-6"
                 style={{ transformStyle: "preserve-3d", willChange: "transform" }}
               >
-                <div className="w-12 h-12 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(104,176,183,0.25)] transition-all duration-300">
-                  <Icon className="w-6 h-6 text-gold" />
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] transition-all duration-300 group-hover:scale-105 sm:mb-4 sm:h-12 sm:w-12 sm:rounded-2xl">
+                  <Icon className="h-5 w-5 text-[#1D1D1F] sm:h-6 sm:w-6" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-light mb-2">
+                <h3 className="mb-1.5 font-brand text-sm font-semibold tracking-tight text-[#1D1D1F] sm:mb-2 sm:text-lg">
                   {t(`why${item.key}Title`)}
                 </h3>
-                <p className="text-sm text-slate-muted leading-relaxed">
+                <p className="text-xs leading-relaxed text-[#6E6E73] sm:text-sm">
                   {t(`why${item.key}Desc`)}
                 </p>
               </motion.div>

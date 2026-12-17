@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { Menu, X, Globe } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Navbar() {
   const t = useTranslations("nav");
@@ -32,84 +33,104 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 inset-x-0 z-50 bg-matte-black/95 border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-20">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-gold flex items-center justify-center">
-              <span className="text-matte-dark font-bold text-sm">G</span>
-            </div>
-            <span className="text-xl font-bold text-gradient-gold">GoTap</span>
+    <nav className="fixed inset-x-0 top-0 z-50 border-b border-[#D2D2D7]/70 bg-white/80 backdrop-blur-xl">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-3 lg:h-20">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center"
+            aria-label="GoTap home"
+            title="GoTap"
+          >
+            <span className="relative block h-9 w-24 overflow-hidden rounded-[10px] shadow-[0_1px_3px_rgba(0,0,0,0.18)]">
+              <Image
+                src="/GoTap.jpeg"
+                alt="GoTap"
+                fill
+                sizes="96px"
+                className="scale-[1.25] object-cover"
+                priority
+              />
+            </span>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden items-center gap-7 lg:flex">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                 className={`text-sm font-medium transition-colors duration-200 ${
-                   isActive(link.href)
-                     ? "text-gold"
-                     : "text-slate-muted hover:text-gold"
-                 }`}
-               >
-                 {link.label}
-               </Link>
-             ))}
-              <button
-                onClick={toggleLocale}
-                className="w-10 h-10 rounded-full glass bg-dark-card/80 border border-gold/20 flex items-center justify-center gap-1 text-xs font-bold text-gold hover:text-gold-light hover:border-gold/50 transition-all duration-200"
-                aria-label={t("toggleLanguage")}
+                className={`text-sm font-medium transition-colors duration-200 ${
+                  isActive(link.href)
+                    ? "text-[#1D1D1F]"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F]"
+                }`}
               >
-                <Globe className="w-3.5 h-3.5" />
-                <span>{locale === "en" ? "AR" : "EN"}</span>
-              </button>
-          </div>
+                {link.label}
+              </Link>
+            ))}
 
-          <div className="lg:hidden flex items-center gap-2">
             <button
               onClick={toggleLocale}
-              className="w-9 h-9 rounded-full glass bg-dark-card/80 border border-gold/20 flex items-center justify-center gap-0.5 text-[10px] font-bold text-gold hover:text-gold-light hover:border-gold/50 transition-all duration-200"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] px-3 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#A1A1A6] hover:bg-white"
               aria-label={t("toggleLanguage")}
             >
-              <Globe className="w-3.5 h-3.5" />
+              <Globe className="h-3.5 w-3.5" />
+              <span>{locale === "en" ? "AR" : "EN"}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 lg:hidden">
+            <button
+              onClick={toggleLocale}
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-[#D2D2D7] bg-[#F5F5F7] px-2.5 text-[11px] font-semibold text-[#1D1D1F] transition-colors hover:bg-white"
+              aria-label={t("toggleLanguage")}
+            >
+              <Globe className="h-3.5 w-3.5" />
               <span>{locale === "en" ? "AR" : "EN"}</span>
             </button>
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-slate-light p-2"
+              onClick={() => setIsOpen((open) => !open)}
+              className="grid h-10 w-10 place-items-center rounded-full text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
               aria-label={t("toggleMenu")}
+              aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </div>
 
       {isOpen && (
-        <div className="lg:hidden fixed inset-x-0 start-0 top-16 bg-matte-black/95 z-[60]">
-          <div className="flex flex-col items-stretch gap-2 h-full overflow-y-auto px-6 py-8">
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 top-16 z-[60] border-b border-[#D2D2D7] bg-white shadow-[0_18px_40px_rgba(0,0,0,0.08)] lg:hidden"
+        >
+          <div className="flex max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto px-4 py-5">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setIsOpen(false)}
-                 className={`text-center text-lg font-medium py-3 px-4 rounded-xl transition-colors ${
-                   isActive(link.href)
-                     ? "text-gold bg-gold/10"
-                     : "text-slate-muted hover:text-gold hover:bg-gold/5"
-                 }`}
-               >
-                 {link.label}
-               </Link>
-             ))}
-              <button
-                onClick={toggleLocale}
-                className="flex items-center justify-center gap-2 text-lg text-slate-muted hover:text-gold transition-colors mt-4 py-3 px-4 rounded-xl hover:bg-gold/5"
+                className={`rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                  isActive(link.href)
+                    ? "bg-[#F5F5F7] text-[#1D1D1F]"
+                    : "text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
+                }`}
               >
-                <Globe className="w-5 h-5" />
-                <span>{locale === "en" ? "AR" : "EN"}</span>
-              </button>
+                {link.label}
+              </Link>
+            ))}
+            <button
+              onClick={() => {
+                setIsOpen(false);
+                toggleLocale();
+              }}
+              className="mt-2 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-medium text-[#6E6E73] transition-colors hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
+            >
+              <Globe className="h-5 w-5" />
+              <span>{locale === "en" ? "العربية" : "English"}</span>
+            </button>
           </div>
         </div>
       )}

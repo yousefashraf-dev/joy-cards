@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, LogOut, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList } from "lucide-react";
+import { Lock, LogOut, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon } from "lucide-react";
 import CafeForm from "@/components/admin/CafeForm";
 import CafeTable from "@/components/admin/CafeTable";
 import ProductForm from "@/components/admin/ProductForm";
@@ -15,6 +15,8 @@ import SurpriseForm from "@/components/admin/SurpriseForm";
 import SurpriseTable from "@/components/admin/SurpriseTable";
 import OrdersTable from "@/components/admin/OrdersTable";
 import CsvImport from "@/components/admin/CsvImport";
+import HeroSliderManagement from "@/components/admin/HeroSliderManagement";
+import PageOrdersTable from "@/components/admin/PageOrdersTable";
 import type { Cafe } from "@/lib/cafe-schema";
 import type { Product } from "@/lib/product-schema";
 import type { MenuDocument } from "@/lib/menu-schema";
@@ -26,7 +28,7 @@ export default function AdminDashboardPage() {
   const t = useTranslations("admin");
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders">("cafes");
+  const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders" | "hero" | "page-orders">("cafes");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -206,7 +208,7 @@ export default function AdminDashboardPage() {
                 {copiedCreateLink ? <><Check className="w-4 h-4" /> تم النسخ!</> : <><Share2 className="w-4 h-4" /> نسخ لينك الإنشاء</>}
               </button>
             )}
-            {activeTab !== "orders" && (
+            {activeTab !== "orders" && activeTab !== "hero" && activeTab !== "page-orders" && (
               <button
                 onClick={() => {
                   setEditingCafe(null);
@@ -229,7 +231,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Side Navigation */}
-        <div className="flex gap-2 mb-6">
+        <div className="mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setActiveTab("cafes")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -295,6 +297,28 @@ export default function AdminDashboardPage() {
           >
             <ClipboardList className="w-4 h-4" />
             {t("ordersTab")}
+          </button>
+          <button
+            onClick={() => setActiveTab("hero")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              activeTab === "hero"
+                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
+                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+            }`}
+          >
+            <ImageIcon className="w-4 h-4" />
+            {t("heroTab")}
+          </button>
+          <button
+            onClick={() => setActiveTab("page-orders")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              activeTab === "page-orders"
+                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
+                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+            }`}
+          >
+            <Share2 className="w-4 h-4" />
+            {t("pageOrdersTab")}
           </button>
         </div>
 
@@ -375,6 +399,10 @@ export default function AdminDashboardPage() {
           <CsvImport onSuccess={() => setRefreshKey((k) => k + 1)} />
         ) : activeTab === "orders" ? (
           <OrdersTable />
+        ) : activeTab === "hero" ? (
+          <HeroSliderManagement />
+        ) : activeTab === "page-orders" ? (
+          <PageOrdersTable />
         ) : (
           <div className="grid lg:grid-cols-2 gap-6">
             <div>

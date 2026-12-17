@@ -10,23 +10,35 @@ export default function Icon() {
         style={{
           width: 32,
           height: 32,
-          borderRadius: 8,
-          background: "linear-gradient(135deg, #1A237E, #D50000)",
+          borderRadius: 7,
+          background: "linear-gradient(145deg, #2A2A2D 0%, #101012 45%, #000000 100%)",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           fontFamily: "Inter, system-ui, sans-serif",
+          lineHeight: 0.95,
         }}
       >
         <span
           style={{
-            fontSize: 18,
+            fontSize: 10,
             fontWeight: 900,
-            color: "#ECEFF1",
-            letterSpacing: "-0.5",
+            color: "#FFFFFF",
+            letterSpacing: 0.6,
           }}
         >
-          G
+          GO
+        </span>
+        <span
+          style={{
+            fontSize: 10,
+            fontWeight: 900,
+            color: "#FFFFFF",
+            letterSpacing: 0.6,
+          }}
+        >
+          TAP
         </span>
       </div>
     ),

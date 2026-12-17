@@ -23,7 +23,7 @@ export default function PrimaryButton({
   href,
 }: PrimaryButtonProps) {
   const baseClasses =
-    "inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-semibold text-sm tracking-wide text-matte-black bg-gradient-gold hover:opacity-90 transition-all duration-300 glow-gold disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-7 py-3.5 text-sm font-semibold tracking-wide text-white transition-colors duration-300 hover:bg-black disabled:cursor-not-allowed disabled:opacity-50";
 
   if (href) {
     return (
@@ -49,7 +49,7 @@ export default function PrimaryButton({
       whileHover={!disabled ? { scale: 1.02 } : {}}
       whileTap={!disabled ? { scale: 0.98 } : {}}
     >
-      {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
     </motion.button>
   );

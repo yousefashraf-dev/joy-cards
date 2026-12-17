@@ -18,10 +18,10 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <Footer />
           <FloatingWhatsApp />
+          <LoadingOverlay />
+          <Toast />
+          <OnboardingTour />
         </div>
-        <LoadingOverlay />
-        <Toast />
-        <OnboardingTour />
       </ToastProvider>
     </LoadingProvider>
   );

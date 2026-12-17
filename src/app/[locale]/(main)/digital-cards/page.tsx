@@ -1,16 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import { CreditCard, MessageCircle, Check } from "lucide-react";
-import dynamic from "next/dynamic";
-const SmartOrderModal = dynamic(() => import("@/components/shop/SmartOrderModal"), { ssr: false, loading: () => null });
+import { Link } from "@/i18n/routing";
 
 export default function DigitalCardsPage() {
   const t = useTranslations("products.digitalCards");
   const locale = useLocale();
-  const [orderOpen, setOrderOpen] = useState(false);
 
   const canAddItems = t.raw("whatYouCanAdd") as string[];
 
@@ -226,25 +223,18 @@ export default function DigitalCardsPage() {
               <p className="text-slate-muted text-base mb-8 max-w-md mx-auto">
                 {t("ctaDesc")}
               </p>
-              <button
-                type="button"
-                onClick={() => setOrderOpen(true)}
+              <Link
+                href="/order?product=clear-card"
                 className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-gold text-matte-dark font-bold text-lg hover:scale-105 active:scale-95 transition-all duration-200 glow-gold hover:glow-gold-strong"
               >
                 <MessageCircle className="w-6 h-6" />
                 <span>{t("cta")}</span>
-              </button>
+              </Link>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <SmartOrderModal
-        open={orderOpen}
-        onClose={() => setOrderOpen(false)}
-        initialProductId="clear-card"
-        allowProductSwitch={false}
-      />
     </>
   );
 }

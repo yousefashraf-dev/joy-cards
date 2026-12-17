@@ -20,6 +20,12 @@ export interface FeatureItem {
   en: string;
 }
 
+export interface ProductVariant {
+  id: string;
+  label: LocalizedText;
+  hint?: LocalizedText;
+}
+
 export interface CatalogProduct {
   id: string;
   slug: string;
@@ -33,6 +39,7 @@ export interface CatalogProduct {
   images: string[];
   colorImages?: Partial<Record<ProductColor, string>>;
   available_colors: ProductColor[] | null;
+  variants?: ProductVariant[] | null;
   discount_tiers: DiscountTier[];
   active: boolean;
   order_index: number;

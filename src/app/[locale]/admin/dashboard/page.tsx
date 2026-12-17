@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, LogOut, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon } from "lucide-react";
@@ -26,6 +26,7 @@ const ADMIN_PASSWORD = "oreo2552000";
 
 export default function AdminDashboardPage() {
   const t = useTranslations("admin");
+  const locale = useLocale();
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders" | "hero" | "page-orders">("cafes");
@@ -34,6 +35,12 @@ export default function AdminDashboardPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAuthenticated(sessionStorage.getItem("admin_auth") === "true");
   }, []);
+
+  useEffect(() => {
+    if (locale !== "ar") {
+      window.location.replace("/ar/admin/dashboard");
+    }
+  }, [locale]);
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -136,22 +143,24 @@ export default function AdminDashboardPage() {
     setRefreshKey((k) => k + 1);
   }, []);
 
+  if (locale !== "ar") return null;
+
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-matte-black flex items-center justify-center p-4">
+      <div className="admin-shell flex min-h-screen items-center justify-center bg-[#F5F5F7] p-4 text-[#1D1D1F]">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="w-full max-w-sm"
         >
-          <div className="glass bg-matte-card/80 border border-white/10 rounded-2xl p-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-6">
-              <Lock className="w-8 h-8 text-gold" />
+          <div className="rounded-3xl border border-[#E5E5EA] bg-white p-8 text-center shadow-[0_18px_50px_rgba(0,0,0,0.06)]">
+            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-[#F5F5F7] text-[#1D1D1F]">
+              <Lock className="h-7 w-7" />
             </div>
-            <h1 className="text-xl font-bold text-slate-light mb-2">
+            <h1 className="text-xl font-bold text-[#1D1D1F]">
               {t("loginTitle")}
             </h1>
-            <div className="space-y-4 mt-6">
+            <div className="mt-6 space-y-4">
               <input
                 type="password"
                 value={password}
@@ -161,13 +170,13 @@ export default function AdminDashboardPage() {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder={t("loginPlaceholder")}
-                className="w-full px-4 py-3 rounded-lg bg-dark-card border border-white/10 text-slate-light placeholder:text-slate-muted/40 focus:outline-none focus:border-gold/50 text-center text-lg tracking-widest"
+                className="w-full rounded-full border border-[#D2D2D7] bg-white px-4 py-3 text-center text-lg tracking-widest text-[#1D1D1F] outline-none transition placeholder:text-[#86868B] focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/10"
                 autoFocus
               />
-              {error && <p className="text-red-400 text-sm">{error}</p>}
+              {error && <p className="text-sm text-red-600">{error}</p>}
               <button
                 onClick={handleLogin}
-                className="w-full py-3 rounded-lg bg-gold text-matte-dark font-bold hover:bg-gold-light transition-colors duration-200"
+                className="w-full rounded-full bg-[#1D1D1F] py-3 font-semibold text-white transition-colors duration-200 hover:bg-black"
               >
                 {t("loginButton")}
               </button>
@@ -179,13 +188,13 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-matte-black">
+    <div className="admin-shell min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <Shield className="w-6 h-6 text-gold" />
-            <h1 className="text-2xl font-bold text-slate-light">
+            <Shield className="h-6 w-6 text-[#1D1D1F]" />
+            <h1 className="font-brand text-2xl font-semibold tracking-tight text-[#1D1D1F]">
               {t("dashboardTitle")}
             </h1>
           </div>
@@ -199,10 +208,10 @@ export default function AdminDashboardPage() {
                     setTimeout(() => setCopiedCreateLink(false), 3000);
                   }).catch(() => prompt("انسخ لينك الإنشاء:", url));
                 }}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border font-semibold text-sm transition-all duration-200 ${
+                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
                   copiedCreateLink
-                    ? "bg-green-500/20 border-green-500/40 text-green-400"
-                    : "bg-pink-500/10 border-pink-500/30 text-pink-400 hover:bg-pink-500/20"
+                    ? "border-green-200 bg-green-50 text-green-700"
+                    : "border-[#D2D2D7] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]"
                 }`}
               >
                 {copiedCreateLink ? <><Check className="w-4 h-4" /> تم النسخ!</> : <><Share2 className="w-4 h-4" /> نسخ لينك الإنشاء</>}
@@ -215,7 +224,7 @@ export default function AdminDashboardPage() {
                   setEditingProduct(null);
                   setShowForm(true);
                 }}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gold text-matte-dark font-semibold hover:bg-gold-light transition-colors duration-200 text-sm"
+                className="flex items-center gap-2 rounded-full bg-[#1D1D1F] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-black"
               >
                 <Plus className="w-4 h-4" />
                 {activeTab === "cafes" ? t("addCafe") : activeTab === "menus" ? "إضافة منيو" : activeTab === "surprises" ? "إضافة مفاجأة" : t("addProduct")}
@@ -223,7 +232,7 @@ export default function AdminDashboardPage() {
             )}
             <button
               onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-dark-card border border-white/10 text-slate-muted hover:text-red-400 hover:border-red-400/30 transition-all duration-200 text-sm"
+              className="grid h-10 w-10 place-items-center rounded-full border border-[#D2D2D7] bg-white text-[#6E6E73] transition-all duration-200 hover:border-red-200 hover:text-red-600"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -236,8 +245,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("cafes")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "cafes"
-                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <Store className="w-4 h-4" />
@@ -247,8 +256,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("products")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "products"
-                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <ShoppingBag className="w-4 h-4" />
@@ -258,8 +267,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("menus")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "menus"
-                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <NotebookText className="w-4 h-4" />
@@ -269,8 +278,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("import-csv")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "import-csv"
-                ? "bg-green-500/20 text-green-400 border border-green-500/40 shadow-[0_0_15px_rgba(74,222,128,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <Upload className="w-4 h-4" />
@@ -280,8 +289,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("surprises")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "surprises"
-                ? "bg-pink-500/20 text-pink-400 border border-pink-500/40 shadow-[0_0_15px_rgba(236,72,153,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <Gift className="w-4 h-4" />
@@ -291,8 +300,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("orders")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "orders"
-                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <ClipboardList className="w-4 h-4" />
@@ -302,8 +311,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("hero")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "hero"
-                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <ImageIcon className="w-4 h-4" />
@@ -313,8 +322,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("page-orders")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeTab === "page-orders"
-                ? "bg-gold/20 text-gold border border-gold/40 shadow-[0_0_15px_rgba(198,165,104,0.15)]"
-                : "bg-white/5 text-slate-muted border border-white/10 hover:bg-white/10"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
             }`}
           >
             <Share2 className="w-4 h-4" />
@@ -329,7 +338,7 @@ export default function AdminDashboardPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 z-50 overflow-y-auto"
+              className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm"
               onClick={(e) => {
                 if (e.target === e.currentTarget) handleFormClose();
               }}

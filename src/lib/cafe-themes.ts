@@ -1,4 +1,8 @@
 export type CafeTheme =
+  | "botanical"
+  | "classic"
+  | "sage"
+  | "indigo"
   | "cafe"
   | "restaurant"
   | "cafe-restaurant"
@@ -25,6 +29,50 @@ export interface CafeThemeConfig {
 }
 
 export const CAFE_THEMES: Record<CafeTheme, CafeThemeConfig> = {
+  botanical: {
+    label: { ar: "Botanical", en: "Botanical" },
+    icon: "🌿",
+    bg: "linear-gradient(to bottom, #1B130D, #101511, #090705)",
+    bgLoading: "#15130F",
+    accent: "#D9B45B",
+    ringOffset: "#15130F",
+    decorationColor: "#D9B45B",
+    priceAccent: "#4CAF50",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
+  },
+  classic: {
+    label: { ar: "Classic", en: "Classic" },
+    icon: "✨",
+    bg: "linear-gradient(to bottom, #17120E, #110E0C, #090807)",
+    bgLoading: "#17120E",
+    accent: "#D9533A",
+    ringOffset: "#17120E",
+    decorationColor: "#D9533A",
+    priceAccent: "#D9533A",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
+  },
+  sage: {
+    label: { ar: "Sage", en: "Sage" },
+    icon: "🍃",
+    bg: "linear-gradient(to bottom, #1B2A21, #142019, #0C1410)",
+    bgLoading: "#1B2A21",
+    accent: "#3E8E66",
+    ringOffset: "#1B2A21",
+    decorationColor: "#9DCFB1",
+    priceAccent: "#3E8E66",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
+  },
+  indigo: {
+    label: { ar: "Indigo", en: "Indigo" },
+    icon: "🔷",
+    bg: "linear-gradient(to bottom, #171C2F, #121628, #0A0D1A)",
+    bgLoading: "#171C2F",
+    accent: "#3D5CC9",
+    ringOffset: "#171C2F",
+    decorationColor: "#9FB2EE",
+    priceAccent: "#3D5CC9",
+    cardBg: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
+  },
   cafe: {
     label: { ar: "Cafe", en: "Cafe" },
     icon: "☕",

@@ -245,6 +245,10 @@ export default function MenuForm({ menu, onSuccess, onCancel }: MenuFormProps) {
               </button>
             ))}
           </div>
+          <p className="text-xs text-slate-muted/50 mt-2 leading-relaxed">
+            Botanical = خلفية أوراق الشجر الخضراء (لمنيو زي Tree) · Classic و Sage و Indigo = بوستر
+            عصري فاتح بألوان مختلفة يصلح لأي منيو · باقي الثيمات تستخدم نفس البوستر بألوان الثيم.
+          </p>
         </div>
 
         {/* Quick Edit PIN */}

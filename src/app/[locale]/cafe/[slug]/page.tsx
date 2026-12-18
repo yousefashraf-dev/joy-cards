@@ -196,6 +196,24 @@ function WalletIcon({ provider, className }: { provider?: WalletProvider; classN
 }
 
 const THEME_DECORATIONS: Record<CafeTheme, { component: typeof CoffeeCupSvg; position: string }[]> = {
+  botanical: [
+    { component: TreeBranchSvg, position: "left-0 top-1/4 -translate-x-1/4 w-72 h-72" },
+    { component: TreeBranchSvg, position: "right-0 bottom-1/3 translate-x-1/4 w-56 h-56" },
+    { component: TreeBranchSvg, position: "left-1/2 bottom-1/4 -translate-x-1/2 w-48 h-48" },
+  ],
+  classic: [
+    { component: PlateCutlerySvg, position: "right-0 top-1/4 translate-x-1/4 w-64 h-64" },
+    { component: PlateCutlerySvg, position: "left-0 bottom-1/3 -translate-x-1/4 w-52 h-52" },
+    { component: PlateCutlerySvg, position: "right-1/4 bottom-1/2 translate-x-1/2 w-40 h-40" },
+  ],
+  sage: [
+    { component: TreeBranchSvg, position: "left-0 top-1/4 -translate-x-1/4 w-72 h-72" },
+    { component: TreeBranchSvg, position: "right-0 bottom-1/3 translate-x-1/4 w-56 h-56" },
+  ],
+  indigo: [
+    { component: CoffeeCupSvg, position: "left-0 top-1/4 -translate-x-1/4 w-64 h-64" },
+    { component: PlateCutlerySvg, position: "right-0 bottom-1/3 translate-x-1/4 w-56 h-56" },
+  ],
   cafe: [
     { component: CoffeeCupSvg, position: "left-0 top-1/4 -translate-x-1/4 w-64 h-64" },
     { component: CoffeeCupSvg, position: "right-0 bottom-1/4 translate-x-1/4 w-52 h-52" },

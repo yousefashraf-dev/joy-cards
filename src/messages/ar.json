@@ -460,6 +460,8 @@
     "loginPlaceholder": "أدخل كود التحقق السري",
     "loginButton": "تحقق",
     "loginError": "الكود خطأ. حاول مرة أخرى.",
+    "backToSite": "العودة للموقع",
+    "logout": "تسجيل الخروج",
     "dashboardTitle": "لوحة تحكم الأدمن",
     "cafesTab": "الكافيهات والبطاقات الرقمية",
     "productsTab": "متجر المنتجات",

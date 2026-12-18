@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, LogOut, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon } from "lucide-react";
+import { Lock, LogOut, Home, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon } from "lucide-react";
 import CafeForm from "@/components/admin/CafeForm";
 import CafeTable from "@/components/admin/CafeTable";
 import ProductForm from "@/components/admin/ProductForm";
@@ -24,6 +25,7 @@ import type { Surprise } from "@/lib/surprise-schema";
 export default function AdminDashboardPage() {
   const t = useTranslations("admin");
   const locale = useLocale();
+  const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders" | "hero" | "page-orders">("cafes");
@@ -109,6 +111,10 @@ export default function AdminDashboardPage() {
     }
   }, [password, t]);
 
+  const goToSite = useCallback(() => {
+    router.push(`/${locale}`);
+  }, [locale, router]);
+
   const handleLogout = useCallback(async () => {
     try {
       await fetch("/api/admin/logout", { method: "POST" });
@@ -116,7 +122,8 @@ export default function AdminDashboardPage() {
       // ignore network errors while logging out
     }
     setAuthenticated(false);
-  }, []);
+    router.replace(`/${locale}`);
+  }, [locale, router]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -208,6 +215,14 @@ export default function AdminDashboardPage() {
                 {t("loginButton")}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={goToSite}
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#6E6E73] transition-colors hover:text-[#1D1D1F]"
+            >
+              <Home className="h-4 w-4" />
+              {t("backToSite")}
+            </button>
           </div>
         </motion.div>
       </div>
@@ -258,7 +273,18 @@ export default function AdminDashboardPage() {
               </button>
             )}
             <button
+              type="button"
+              onClick={goToSite}
+              className="flex items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-4 py-2.5 text-sm font-semibold text-[#1D1D1F] transition-all duration-200 hover:border-[#A1A1A6] hover:bg-[#F5F5F7]"
+            >
+              <Home className="w-4 h-4" />
+              {t("backToSite")}
+            </button>
+            <button
+              type="button"
               onClick={handleLogout}
+              title={t("logout")}
+              aria-label={t("logout")}
               className="grid h-10 w-10 place-items-center rounded-full border border-[#D2D2D7] bg-white text-[#6E6E73] transition-all duration-200 hover:border-red-200 hover:text-red-600"
             >
               <LogOut className="w-4 h-4" />

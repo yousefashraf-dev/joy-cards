@@ -460,6 +460,8 @@
     "loginPlaceholder": "Enter secret admin code",
     "loginButton": "Verify",
     "loginError": "Incorrect code. Try again.",
+    "backToSite": "Back to website",
+    "logout": "Log out",
     "dashboardTitle": "Admin Dashboard",
     "cafesTab": "Cafes & Digital Cards",
     "productsTab": "Product Store",

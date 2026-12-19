@@ -85,7 +85,6 @@
       "cta": "Order Now",
       "desc": "Premium waterproof NFC sticker for your car. Tap to share your profile, social links, and more.",
       "badge": "Car Series",
-      "shippingLabel": "Shipping fees",
       "iconLabel": "Social Media Icon",
       "usernameLabel": "Custom Username",
       "features": {
@@ -100,7 +99,8 @@
         "noShippingOpt": "No shipping",
         "shippingHint": "We deliver to your door — enter your full address, the shipping cost is confirmed on WhatsApp.",
         "noShippingHint": "We will contact you to coordinate pickup — no address needed."
-      }
+      },
+      "imageAlt": "Illustration of a GoTap NFC sticker on a car with tap waves"
     },
     "businessTap": {
       "title": "Restaurants, Cafes & Stores",
@@ -172,7 +172,7 @@
         "review": "Review Your Order"
       },
       "fields": {
-        "customerName": "Full Name (Arabic Full Name)",
+        "customerName": "Full Name (Arabic)",
         "phone": "Phone Number",
         "governorate": "Governorate",
         "city": "City",
@@ -218,7 +218,13 @@
         "windowStandard": "Standard size for the rear side window: {size}cm. Adjust if you want it bigger or smaller.",
         "windowDiagram": "Width (cm)",
         "username": "Social Media Username",
-        "usernameHelper": "Your Instagram, TikTok or Snapchat username"
+        "usernameHelper": "Your Instagram, TikTok or Snapchat username",
+        "displayNameEmpty": "Your name here",
+        "displayNameLiveHint": "Updates live as you type",
+        "uploadLogoShort": "Upload logo",
+        "logoChangeHint": "Tap the image to change it",
+        "logoUploadHint": "Tap to upload your logo or profile photo",
+        "customSizeLabel": "Custom size (cm)"
       },
       "profileType": {
         "single": "Single User",
@@ -319,7 +325,8 @@
         "establishmentName": "e.g. Cafe Roma",
         "menuLink": "https://menu.example.com",
         "googleReviewsLink": "https://g.page/r/...",
-        "onlineOrdering": "https://order.example.com"
+        "onlineOrdering": "https://order.example.com",
+        "customSize": "Enter custom size (e.g. 10)"
       }
     },
     "success": {
@@ -429,6 +436,77 @@
     "a5": "Of course! Write your design & logo details in the notes field of the order form, and our team will confirm with you before production.",
     "q6": "Do these products work on any phone?",
     "a6": "The NFC chip works on all modern phones (Android & iOS from iPhone XS onward). If your device lacks NFC, the QR code on the product opens the same page normally."
+  },
+  "digitalMenuShowcase": {
+    "eyebrow": "For Restaurants & Cafes",
+    "title": "Your Menu. One Tap Away.",
+    "desc": "Update prices and dishes in seconds — no reprinting.",
+    "cta": "Check It Out",
+    "carouselLabel": "Digital menu sample designs",
+    "slides": {
+      "classic": {
+        "alt": "Velvet Bistro sample menu"
+      },
+      "botanical": {
+        "alt": "Moss & Mocha sample menu"
+      },
+      "indigo": {
+        "alt": "Azure Sushi sample menu"
+      }
+    },
+    "sampleLabel": "Sample menu",
+    "goToSlide": "Show menu design {number}",
+    "prev": "Previous menu design",
+    "next": "Next menu design"
+  },
+  "digitalMenuPage": {
+    "metaTitle": "Digital Menu for Restaurants & Cafes | GoTap",
+    "metaDesc": "Your full menu on your guests' phones — QR, NFC, or link. Update prices and dishes anytime, no printing. Try the live demo.",
+    "backHome": "Back to Home",
+    "heroBadge": "For Restaurants & Cafes",
+    "heroTitle": "Digital Menu",
+    "heroDesc": "Your full menu on your guests' phones — no printing, always up to date.",
+    "heroPrimary": "Order on WhatsApp",
+    "heroSecondary": "Try Demo Menu",
+    "demoTitle": "Try the Demo Menu",
+    "demoDesc": "Three different designs. Switch between them and browse the tabs like a guest.",
+    "demoHintTitle": "Try the tabs",
+    "demoHint": "Tap a category inside the menu to see different dishes and prices.",
+    "showcaseSampleNote": "All names, dishes, and prices are samples.",
+    "waysTitle": "3 Ways to Open the Menu",
+    "waysDesc": "Choose the method that suits your place.",
+    "ways": {
+      "qr": {
+        "title": "QR Code",
+        "desc": "Scan the table sticker to open the menu."
+      },
+      "nfc": {
+        "title": "NFC Tap",
+        "desc": "Tap a phone on the sticker — no app needed."
+      },
+      "link": {
+        "title": "Direct Link",
+        "desc": "Share the menu link on social media or WhatsApp."
+      }
+    },
+    "whyTitle": "Why GoTap",
+    "benefit1Title": "No printing costs",
+    "benefit1Desc": "Update the menu without reprinting.",
+    "benefit2Title": "Instant updates",
+    "benefit2Desc": "Change prices and dishes in seconds.",
+    "benefit3Title": "No app needed",
+    "benefit3Desc": "Guests open it in their browser.",
+    "systemBadge": "Available",
+    "systemTitle": "Need a Cashier + Waiter Ordering System?",
+    "systemDesc": "We build it connected to your menu:",
+    "systemFeature1": "Cashier screen",
+    "systemFeature2": "Waiter tablet ordering",
+    "systemFeature3": "Orders appear instantly at the cashier",
+    "systemFeature4": "Print-ready invoices",
+    "systemCta": "Request on WhatsApp",
+    "finalTitle": "Ready to start?",
+    "finalDesc": "Send your menu on WhatsApp and we'll set it up.",
+    "finalCta": "Order on WhatsApp"
   },
   "cafeShowcase": {
     "title": "Elevate your café & save printing costs ☕️✨",

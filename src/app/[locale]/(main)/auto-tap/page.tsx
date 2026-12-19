@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Car, Droplets, Zap, Wind, Shield } from "lucide-react";
 import type { AutoTapFormData } from "@/lib/types";
 import AutoTapForm from "@/components/forms/AutoTapForm";
+import CarNfcIllustration from "@/components/illustrations/CarNfcIllustration";
 
 const INITIAL_DATA: AutoTapFormData = {
   customerName: "",
@@ -88,40 +88,23 @@ export default function AutoTapPage() {
             </motion.div>
 
             <motion.div
-              className="hidden lg:flex items-center justify-center"
+              className="flex items-center justify-center"
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              <div className="relative w-72 h-96">
-                <div className="absolute inset-0 bg-gradient-to-br from-gold/20 to-gold/5 rounded-3xl rotate-6" />
-                <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 shadow-[0_0_40px_rgba(104,176,183,0.15)]">
-                  <Image
-                    src="/nfc-cafe.webp"
-                    alt="Luxury car with NFC sticker"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 0vw, 288px"
-                    className="object-cover"
+              <div className="relative w-full max-w-lg">
+                <div className="absolute -inset-3 rotate-3 rounded-[32px] bg-gradient-to-br from-gold/20 to-gold/5" />
+                <div className="relative aspect-[31/20] w-full overflow-hidden rounded-3xl border border-white/10 shadow-[0_0_40px_rgba(104,176,183,0.15)]">
+                  <CarNfcIllustration
+                    label={t("imageAlt")}
+                    className="h-full w-full"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
                 </div>
               </div>
             </motion.div>
           </div>
-        </div>
-      </section>
-
-      {/* Pricing Bar */}
-      <section className="pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="glass bg-white/5 backdrop-blur-md border border-gold/30 rounded-2xl p-5 lg:p-6 text-center"
-          >
-            <p className="text-sm text-slate-muted">{t("shippingLabel")}</p>
-          </motion.div>
         </div>
       </section>
 

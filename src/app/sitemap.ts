@@ -3,7 +3,7 @@ import { routing } from "@/i18n/routing";
 
 export const dynamic = "force-static";
 
-const paths: string[] = ["", "/shop", "/digital-cards", "/auto-tap", "/business-tap"];
+const paths: string[] = ["", "/shop", "/digital-cards", "/auto-tap", "/business-tap", "/digital-menu"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gotap.app";

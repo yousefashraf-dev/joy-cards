@@ -5,7 +5,7 @@ import HeroCarousel from "@/components/home/HeroCarousel";
 import ShopProducts from "@/components/shop/ShopProducts";
 import WhyGoTapSection from "@/components/home/WhyGoTapSection";
 import HowItWorksSection from "@/components/home/HowItWorksSection";
-import CafeShowcaseSection from "@/components/home/CafeShowcaseSection";
+import DigitalMenuShowcase from "@/components/home/DigitalMenuShowcase";
 import TrustSection from "@/components/home/TrustSection";
 import ProductsGrid from "@/components/home/ProductsGrid";
 import FaqAccordion from "@/components/home/FaqAccordion";
@@ -54,7 +54,7 @@ export default async function HomePage({ params }: HomePageProps) {
         <ShopProducts />
         <WhyGoTapSection />
         <HowItWorksSection />
-        <CafeShowcaseSection />
+        <DigitalMenuShowcase />
         <TrustSection />
         <ProductsGrid />
         <FaqAccordion />

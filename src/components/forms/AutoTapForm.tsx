@@ -336,7 +336,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
 
             <div>
               <label className="block text-sm text-slate-body mb-1.5">
-                {locale === "en" ? "الاسم الثلاثي بالعربي" : t("fields.customerName")}
+                {t("fields.customerName")}
               </label>
               <input
                 type="text"
@@ -371,7 +371,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
                   transition={{ duration: 0.25 }}
                 >
                   <label className="block text-sm text-slate-body mb-1.5">
-                    {locale === "en" ? "العنوان بالتفصيل" : t("fields.addressDetail")}
+                    {t("fields.addressDetail")}
                   </label>
                   <input
                     type="text"
@@ -435,10 +435,10 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
                 <p className="text-lg font-bold text-slate-light truncate drop-shadow-[0_0_6px_rgba(255,255,255,0.1)]"
                    style={{ fontFamily: "var(--font-signature)" }}
                 >
-                  {data.displayName.trim() || "الاسم هنا"}
+                  {data.displayName.trim() || t("fields.displayNameEmpty")}
                 </p>
                 <p className="text-[10px] text-slate-muted/50 mt-0.5">
-                  الاسم يظهر مباشرة أثناء الكتابة
+                  {t("fields.displayNameLiveHint")}
                 </p>
               </div>
             </div>
@@ -494,7 +494,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
                     ) : (
                       <div className="flex flex-col items-center gap-1">
                         <Upload className="w-8 h-8 text-gold/60" />
-                        <span className="text-[10px] text-gold/60">ارفع الشعار</span>
+                        <span className="text-[10px] text-gold/60">{t("fields.uploadLogoShort")}</span>
                       </div>
                     )}
                   </div>
@@ -512,7 +512,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
                   )}
                 </div>
                 <p className="text-xs text-slate-muted/60 text-center max-w-[200px]">
-                  {data.logo ? "اضغط على الصورة لتغييرها" : "اضغط لرفع شعار الشركة أو صورتك الشخصية"}
+                  {data.logo ? t("fields.logoChangeHint") : t("fields.logoUploadHint")}
                 </p>
                 <input
                   ref={logoInputRef}
@@ -573,7 +573,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
             {/* Manual Size Input */}
             <div>
               <label className="block text-sm text-slate-body mb-1.5">
-                مقاس مخصص (سم)
+                {t("fields.customSizeLabel")}
                 <span className="text-xs text-slate-body/60 ms-1">({t("fields.optional")})</span>
               </label>
               <input
@@ -586,7 +586,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
                     handleFieldChange("logoWidthCm", val);
                   }
                 }}
-                placeholder="أدخل المقاس المخصص (مثال: 10)"
+                placeholder={t("placeholders.customSize")}
                 className={inputClass("logoWidthCm")}
               />
               {renderError("logoWidthCm")}
@@ -711,7 +711,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
       <div className="flex justify-between mt-6">
         {step > 0 ? (
           <PrimaryButton type="button" onClick={handleBack} disabled={uploading}>
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
             {t("back")}
           </PrimaryButton>
         ) : (
@@ -720,7 +720,7 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
         {step < currentSteps.length - 1 ? (
           <PrimaryButton type="button" onClick={handleNext} disabled={uploading}>
             {t("next")}
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
           </PrimaryButton>
         ) : (
           <PrimaryButton

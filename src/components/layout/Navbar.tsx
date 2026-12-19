@@ -18,7 +18,7 @@ export default function Navbar() {
     { href: "/", label: t("home") },
     { href: "/digital-cards", label: t("digitalCards") },
     { href: "/auto-tap", label: t("autoTap") },
-    { href: "/business-tap", label: t("businessTap") },
+    { href: "/digital-menu", label: t("businessTap") },
     { href: "/shop", label: t("shop") },
   ];
 

@@ -85,7 +85,6 @@
       "cta": "اطلب الآن",
       "desc": "استيكر NFC فاخر مقاوم للماء لسيارتك. المس للمشاركة — ملفك الشخصي، روابط التواصل، والمزيد.",
       "badge": "سلسلة السيارات",
-      "shippingLabel": "مصاريف الشحن",
       "iconLabel": "أيقونة سوشيال ميديا",
       "usernameLabel": "اسم مستخدم مخصص",
       "features": {
@@ -100,7 +99,8 @@
         "noShippingOpt": "بدون شحن",
         "shippingHint": "هنتوصلك لحد باب البيت — اكتب العنوان بالتفصيل، ومصاريف الشحن بتتأكد في واتساب.",
         "noShippingHint": "هنتواصل معاك للتنسيق على الاستلام من غير ما تحتاج تدخل عنوان."
-      }
+      },
+      "imageAlt": "رسمة توضيحية لاستيكر NFC من GoTap على سيارة مع موجات اتصال"
     },
     "businessTap": {
       "title": "للمطاعم والكافيهات والمتاجر",
@@ -218,7 +218,13 @@
         "pdfUploaded": "تم رفع PDF",
         "pdfRemove": "إزالة",
         "username": "اسم المستخدم على السوشيال ميديا",
-        "usernameHelper": "اسم المستخدم الخاص بك في Instagram أو TikTok أو Snapchat"
+        "usernameHelper": "اسم المستخدم الخاص بك في Instagram أو TikTok أو Snapchat",
+        "displayNameEmpty": "الاسم هنا",
+        "displayNameLiveHint": "الاسم يظهر مباشرة أثناء الكتابة",
+        "uploadLogoShort": "ارفع الشعار",
+        "logoChangeHint": "اضغط على الصورة لتغييرها",
+        "logoUploadHint": "اضغط لرفع شعار الشركة أو صورتك الشخصية",
+        "customSizeLabel": "مقاس مخصص (سم)"
       },
       "profileType": {
         "single": "مستخدم واحد",
@@ -319,7 +325,8 @@
         "establishmentName": "مثال: كافيه روما",
         "menuLink": "https://menu.example.com",
         "googleReviewsLink": "https://g.page/r/...",
-        "onlineOrdering": "https://order.example.com"
+        "onlineOrdering": "https://order.example.com",
+        "customSize": "أدخل المقاس المخصص (مثال: 10)"
       }
     },
     "success": {
@@ -429,6 +436,77 @@
     "a5": "طبعًا! تقدر تكتب تفاصيل التصميم واللوجو في خانة الملاحظات في فورم الطلب، ولفريقنا هيتواصل معاك للتأكيد قبل ما نبدأ التصنيع.",
     "q6": "المنتجات دي بتشتغل على أي موبايل؟",
     "a6": "الشريحة NFC دي بتشتغل على كل الموبايلات الحديثة (أندرويد وiOS من iPhone XS فما بعده). ولو جهازك مش بيدعم NFC، كود QR الموجود على المنتج هيفتح نفس الصفحة عادي."
+  },
+  "digitalMenuShowcase": {
+    "eyebrow": "للمطاعم والكافيهات",
+    "title": "Menu رقمي بلمسة واحدة",
+    "desc": "حدّث الأسعار والأطباق في ثواني — من غير طباعة.",
+    "cta": "شوف التفاصيل",
+    "carouselLabel": "تصميمات Menu تجريبية",
+    "slides": {
+      "classic": {
+        "alt": "نموذج Menu لمطعم Velvet Bistro"
+      },
+      "botanical": {
+        "alt": "نموذج Menu لكافيه Moss & Mocha"
+      },
+      "indigo": {
+        "alt": "نموذج Menu لمطعم Azure Sushi"
+      }
+    },
+    "sampleLabel": "نموذج Menu",
+    "goToSlide": "عرض تصميم Menu رقم {number}",
+    "prev": "تصميم Menu السابق",
+    "next": "تصميم Menu التالي"
+  },
+  "digitalMenuPage": {
+    "metaTitle": "Menu رقمي للمطاعم والكافيهات | GoTap",
+    "metaDesc": "الـ Menu كامل على موبايل زبائنك — QR أو NFC أو لينك. حدّث الأسعار والأطباق في أي وقت من غير طباعة. جرّب الـ Demo.",
+    "backHome": "العودة للرئيسية",
+    "heroBadge": "للمطاعم والكافيهات",
+    "heroTitle": "Menu رقمي",
+    "heroDesc": "الـ Menu كامل على موبايل زبائنك — من غير طباعة ودايمًا محدّث.",
+    "heroPrimary": "اطلب على واتساب",
+    "heroSecondary": "جرّب الـ Demo",
+    "demoTitle": "جرّب الـ Demo",
+    "demoDesc": "3 تصميمات مختلفة. بدّل بينهم وتصفح التابات زي الزبون.",
+    "demoHintTitle": "جرّب التابات",
+    "demoHint": "اضغط على أي قسم جوه الـ Menu تشوف أطباق وأسعار تانية.",
+    "showcaseSampleNote": "كل الأسماء والأطباق والأسعار تجريبية.",
+    "waysTitle": "3 طرق لفتح الـ Menu",
+    "waysDesc": "اختار الطريقة الأنسب لمكانك.",
+    "ways": {
+      "qr": {
+        "title": "QR Code",
+        "desc": "امسح الاستيكر على الترابيزة لفتح الـ Menu."
+      },
+      "nfc": {
+        "title": "NFC Tap",
+        "desc": "لمسة موبايل على الاستيكر — من غير تطبيق."
+      },
+      "link": {
+        "title": "Direct Link",
+        "desc": "شارك لينك الـ Menu على السوشيال أو واتساب."
+      }
+    },
+    "whyTitle": "ليه GoTap؟",
+    "benefit1Title": "من غير مصاريف طباعة",
+    "benefit1Desc": "حدّث الـ Menu من غير ما تطبع تاني.",
+    "benefit2Title": "تحديث فوري",
+    "benefit2Desc": "غيّر الأسعار والأطباق في ثواني.",
+    "benefit3Title": "من غير تطبيق",
+    "benefit3Desc": "الزبون يفتحه من المتصفح على طول.",
+    "systemBadge": "متاح",
+    "systemTitle": "محتاج نظام طلبات للكاشير والويتر؟",
+    "systemDesc": "نعمله متوصل بالـ Menu بتاعك:",
+    "systemFeature1": "شاشة للكاشير",
+    "systemFeature2": "تابلت للويتر ياخد الطلب",
+    "systemFeature3": "الطلب يظهر فورًا على الكاشير",
+    "systemFeature4": "فاتورة جاهزة للطباعة",
+    "systemCta": "اطلبه على واتساب",
+    "finalTitle": "جاهز تبدأ؟",
+    "finalDesc": "ابعت الـ Menu بتاعك على واتساب وإحنا نجهزه.",
+    "finalCta": "اطلب على واتساب"
   },
   "cafeShowcase": {
     "title": "ارفع برستيج كافيهك ووفر تكاليف الطباعة ☕️✨",

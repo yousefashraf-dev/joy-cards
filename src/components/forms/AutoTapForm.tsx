@@ -39,7 +39,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
   const at = useTranslations("products.autoTap");
   const tm = useTranslations("messages");
   const st = useTranslations("products.steps");
-  const tc = useTranslations("currency");
   const locale = useLocale();
 
   const [step, setStep] = useState(0);
@@ -56,7 +55,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [orderPricing, setOrderPricing] = useState<{ totalPrice: number; shippingFee: number } | null>(null);
   const [uploading, setUploading] = useState(false);
   const { showLoading, hideLoading } = useLoading();
   const { showToast } = useToast();
@@ -171,7 +169,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
     const pricing = data.deliveryType === "shipping"
       ? calcTotal(data.addressDetail)
       : { basePrice: BASE_PRICE, shippingFee: 0, total: BASE_PRICE };
-    setOrderPricing({ totalPrice: pricing.total, shippingFee: pricing.shippingFee });
 
     const formattedSocials: Record<string, string> = {};
     for (const [key, val] of Object.entries(data.socialLinks)) {
@@ -219,7 +216,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
   const handleFormReset = useCallback(() => {
     setStep(0);
     setErrors({});
-    setOrderPricing(null);
     onSubmitComplete();
   }, [onSubmitComplete]);
 
@@ -274,10 +270,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
     { id: "whatsapp", icon: MessageCircle, label: t("fields.whatsapp") },
     { id: "phoneSocial", icon: Phone, label: t("fields.phoneSocial") },
   ];
-
-  const reviewPricing = data.deliveryType === "shipping"
-    ? calcTotal(data.addressDetail)
-    : { basePrice: BASE_PRICE, shippingFee: 0, total: BASE_PRICE };
 
   return (
     <div>
@@ -689,21 +681,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
               )}
             </div>
 
-            {/* Price Summary */}
-            <div className="text-center mt-6 p-5 rounded-2xl bg-white/5 backdrop-blur-md border border-gold/30">
-              <div className="space-y-1">
-                <p className="text-sm text-slate-muted">
-                  {t("basePrice")}: <span className="text-gold font-bold">{reviewPricing.basePrice} {tc("egp")}</span>
-                </p>
-                <p className="text-sm text-slate-muted">
-                  {t("shippingLabel")}: <span className="text-gold font-bold">{reviewPricing.shippingFee} {tc("egp")}</span>
-                </p>
-                <div className="w-full h-px bg-gold/20 my-2" />
-                <p className="text-lg text-gold font-bold">
-                  {t("total")}: {reviewPricing.total} {tc("egp")}
-                </p>
-              </div>
-            </div>
           </div>
         )}
       </motion.div>
@@ -746,8 +723,6 @@ export default function AutoTapForm({ data, onChange, onSubmitComplete }: AutoTa
           phone: data.phone.trim(),
           productType: "auto-tap",
         }}
-        totalPrice={orderPricing?.totalPrice}
-        shippingFee={orderPricing?.shippingFee}
       />
     </div>
   );

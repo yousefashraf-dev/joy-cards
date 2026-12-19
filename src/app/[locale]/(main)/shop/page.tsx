@@ -8,7 +8,6 @@ import ShopCatalog from "@/components/shop/ShopCatalog";
 import StickyCta from "@/components/home/StickyCta";
 import { LOCAL_CATALOG } from "@/lib/catalog-data";
 import { getShopProducts } from "@/lib/catalog-data";
-import { categoryHasColors } from "@/lib/catalog-schema";
 
 interface ShopPageProps {
   params: Promise<{ locale: Locale }>;
@@ -46,15 +45,6 @@ export default async function ShopPage({ params }: ShopPageProps) {
         description: p.description[locale],
         brand: { "@type": "Brand", name: "GoTap" },
         image: p.images[0] ? `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}${p.images[0]}` : undefined,
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "EGP",
-          price: p.base_price,
-          availability: "https://schema.org/InStock",
-          itemCondition: "https://schema.org/NewCondition",
-          category: p.category,
-          color: categoryHasColors(p.category) ? p.available_colors : undefined,
-        },
       }))
       .filter((item) => item.image),
   };

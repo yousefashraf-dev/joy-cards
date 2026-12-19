@@ -10,7 +10,6 @@ import { getShopProducts } from "@/lib/catalog-data";
 
 export default function StickyCta() {
   const t = useTranslations("stickyCta");
-  const tc = useTranslations("currency");
   const locale = useLocale() as "ar" | "en";
   const { products } = useCatalog();
   const [visible, setVisible] = useState(true);
@@ -23,8 +22,6 @@ export default function StickyCta() {
   const featured = getShopProducts(products)[0] ?? null;
 
   if (!featured) return null;
-
-  const basePrice = featured.base_price;
 
   return (
     <>
@@ -46,8 +43,8 @@ export default function StickyCta() {
               </div>
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="truncate text-sm font-bold text-[#1D1D1F]">{featured.name[locale]}</p>
-                <p className="text-[11px] text-[#6E6E73]">
-                  {t("from")} <span className="font-bold text-[#1D1D1F]"><bdi>{basePrice}</bdi> {tc("egp")}</span> · {t("tagline")}
+                <p className="text-[11px] font-semibold text-[#6E6E73]">
+                  {t("tagline")}
                 </p>
               </div>
               <Link

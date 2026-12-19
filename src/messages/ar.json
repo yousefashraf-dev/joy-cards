@@ -132,22 +132,6 @@
         "step3Desc": "أصنافك منظمة في أقسام وفئات مع وصف دقيق وشهي — بدون أسعار، لتجربة تصفح هادفة ونظيفة تركز على جودة الأطباق."
       }
     },
-    "pricing": {
-      "title": "أسعار ملصقات تاپ السيارة",
-      "single": "استيكر اسم مستخدم: 200 ج.م",
-      "singleDesign": "+ 50 ج.م رسوم التصميم",
-      "multiple": "استيكر اسم مستخدم: 200 ج.م",
-      "multipleDesign": "+ 50 ج.م رسوم التصميم",
-      "logoSticker": "ملصق الشعار: +50 ج.م",
-      "shipping": "رسوم الشحن:",
-      "shippingCairo": "القاهرة والمحافظات: 70 ج.م",
-      "shippingUpper": "الصعيد والمدن الساحلية: 90 ج.م",
-      "duration": "مدة التوصيل: من 2 إلى 3 أيام كحد أقصى",
-      "disclaimer": "الأسعار تشمل التصميم والتجهيز، رسوم الشحن تحسب حسب المنطقة",
-      "digitalCardBase": "الكارت الذكي NFC: {price} ج.م",
-      "digitalCardPrint": "تصميم طباعة مخصص: +{price} ج.م",
-      "digitalCardShipping": "+ الشحن"
-    },
     "steps": {
       "stickerType": "نوع الاستيكر",
       "platform": "المنصة",
@@ -182,7 +166,7 @@
         "planType": "نوع الباقة",
         "singleUser": "مستخدم واحد",
         "multipleUsers": "متعدد المستخدمين",
-        "group": "مجموعة - 200 جنيهاً + الشحن",
+        "group": "مجموعة + الشحن",
         "displayName": "الاسم الذي سيظهر في ملفك الشخصي",
         "displayNameHelper": "الاسم الذي سيظهر في ملفك الشخصي العام",
         "stickerSize": "حجم الملصق (سم)",
@@ -290,7 +274,6 @@
       "uploadErrorType": "نوع الملف غير مدعوم. استخدم PNG, JPEG, أو WebP",
       "sizeCm": "سم",
       "sizeExample": "مثال توضيحي لمقاس {size} سم على السيارة",
-      "shippingLabel": "مصاريف الشحن",
       "stickerTypeIcon": "أيقونة سوشيال ميديا",
       "stickerTypeUsername": "اسم مستخدم مخصص",
       "customSizeAvailable": "مقاس مخصص متاح",
@@ -298,8 +281,6 @@
       "dropzoneText": "اضغط هنا لرفع شعار الشركة أو صورتك الشخصية",
       "dropzoneHint": "يدعم PNG, JPG أو WebP",
       "manualSize": "أو أدخل مقاس مخصص (سم)",
-      "basePrice": "السعر الأساسي",
-      "total": "الإجمالي",
       "usernameDesc": "أدخل اسم المستخدم الخاص بك (مثال: @username)",
       "submit": "إرسال الطلب",
       "submitting": "جاري الإرسال...",
@@ -333,13 +314,7 @@
       "title": "تم تسجيل الطلب بنجاح!",
       "description": "يرجى تحويل مبلغ الأوردر عبر InstaPay أو فودافون كاش على رقم: 01095976766، ثم اضغط على الزر أدناه لتأكيد التحويل عبر واتساب لبدء الإنتاج الفوري.",
       "whatsappBtn": "أرسل عبر واتساب",
-      "whatsappMessage": "طلب جديد من GoTap\nالمنتج: {product}\nالاسم: {name}\nالجوال: {phone}\nالإجمالي: {total} جنيه (شامل الشحن {shipping} جنيه)\n- الرجاء تأكيد استلام التحويل لبدء التصنيع الفوري",
-      "totalLine": "\nإجمالي الحساب: {total} {currency} (يشمل الخدمة والتصميم المخصص + مصاريف الشحن {shipping} {currency})",
-      "total": {
-        "base": "الخدمة والتصميم",
-        "shipping": "مصاريف الشحن",
-        "total": "الإجمالي"
-      }
+      "whatsappMessage": "طلب جديد من GoTap\nالمنتج: {product}\nالاسم: {name}\nالجوال: {phone}\n- الرجاء تأكيد استلام التحويل لبدء التصنيع الفوري"
     },
     "errors": {
       "required": "هذا الحقل مطلوب",
@@ -408,7 +383,7 @@
     "regularSection": "منتجات عادية",
     "empty": "لا توجد منتجات متاحة حالياً",
     "featuresTitle": "المميزات",
-    "pricingTitle": "الأسعار والخصومات",
+    "pricingTitle": "خصومات الكميات",
     "tierHeader": "بسعر",
     "unitPrice": "ج.م / قطعة",
     "tierCount": "{min}+ قطعة",
@@ -851,6 +826,7 @@
     "colorLabel": "اللون",
     "qtyLabel": "الكمية",
     "unitPrice": "سعر القطعة",
+    "discountLabel": "الخصم",
     "discount": "خصم {p}%",
     "nextTier": "كمّل {n} قطع كمان واوصل لخصم {p}%",
     "total": "الإجمالي",

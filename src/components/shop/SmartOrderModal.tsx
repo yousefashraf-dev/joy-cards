@@ -115,8 +115,6 @@ export default function SmartOrderModal({
   };
 
   const buildMessage = (input: CatalogOrderInput): string => {
-    const e = (n: number) => `${n}`;
-    const egp = t("egp");
     const lines: string[] = [t("waGreeting"), t("waWantOrder"), ""];
 
     if (mode === "menu") {
@@ -127,13 +125,8 @@ export default function SmartOrderModal({
       lines.push(`${t("waProduct")}: ${input.product.name[locale]}`);
       if (input.color) lines.push(`${t("waColor")}: ${getColorName(input.color, locale)}`);
     }
-    lines.push(`${t("waQty")}: ${e(input.qty)}`);
-    if (input.discountPercent > 0) {
-      lines.push(`${t("waUnitPrice")}: ${e(input.unitPrice)} ${egp} (${t("waAfterDiscount")} ${input.discountPercent}%)`);
-    } else {
-      lines.push(`${t("waUnitPrice")}: ${e(input.unitPrice)} ${egp}`);
-    }
-    lines.push(`${t("waTotal")}: ${e(input.totalPrice)} ${egp}`);
+    lines.push(`${t("waQty")}: ${input.qty}`);
+    if (input.discountPercent > 0) lines.push(t("discount", { p: input.discountPercent }));
     lines.push("");
     lines.push(`${t("waName")}: ${input.customerName}`);
     lines.push(`${t("waPhone")}: +20${input.phone}`);
@@ -256,9 +249,7 @@ export default function SmartOrderModal({
                     <>
                       <p className="text-xs text-gold font-semibold mb-1">{t("productLabel")}</p>
                       <h3 className="text-lg font-bold text-slate-light leading-tight">{product.name[locale]}</h3>
-                      <p className="text-sm text-slate-muted mt-0.5">
-                        {product.base_price} {t("egp")} / {t("qtyLabel").toLowerCase()}
-                      </p>
+                      <p className="text-sm text-slate-muted mt-0.5">{product.tagline[locale]}</p>
                     </>
                   )}
                 </div>
@@ -289,7 +280,7 @@ export default function SmartOrderModal({
                           : "bg-white/5 text-slate-muted border-white/10 hover:border-gold/30"
                       }`}
                     >
-                      {p.shortName[locale]} · {p.base_price} {t("egp")}
+                      {p.shortName[locale]}
                     </button>
                   ))}
                 </div>
@@ -403,41 +394,17 @@ export default function SmartOrderModal({
                 </div>
               </div>
 
-              {/* Live price calculator */}
-              {pricing && (
+              {/* Quantity discount */}
+              {pricing && (pricing.discountPercent > 0 || pricing.nextTier) && (
                 <div className="rounded-2xl border border-gold/25 bg-gold/5 p-4 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-slate-muted">{t("unitPrice")}</span>
-                    <span className="text-sm">
-                      {pricing.discountPercent > 0 ? (
-                        <span className="flex items-center gap-2">
-                          <span className="text-slate-muted line-through"><bdi>{product.base_price}</bdi> {t("egp")}</span>
-                          <span className="text-gold font-bold text-lg">
-                            <bdi>{pricing.unitPrice}</bdi> {t("egp")}
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="text-slate-light font-bold">
-                          <bdi>{pricing.unitPrice}</bdi> {t("egp")}
-                        </span>
-                      )}
-                    </span>
-                  </div>
                   {pricing.discountPercent > 0 && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-muted">{t("discountLabel", { p: pricing.discountPercent })}</span>
-                      <span className="badge-discount">{pricing.discountPercent}%</span>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-gold">
+                      <Check className="w-4 h-4" />
+                      {t("discount", { p: pricing.discountPercent })}
                     </div>
                   )}
-                  <div className="w-full h-px bg-gold/20" />
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-slate-muted">{t("total")}</span>
-                    <span className="text-xl font-black text-gradient-gold">
-                      <bdi>{pricing.total}</bdi> {t("egp")}
-                    </span>
-                  </div>
                   {pricing.nextTier && (
-                    <p className="text-xs text-success !text-[#4ADE80] font-semibold flex items-center gap-1.5 pt-1">
+                    <p className="text-xs text-success !text-[#4ADE80] font-semibold flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5" />
                       {t("nextTier", { n: pricing.nextTier.minQty - qty, p: pricing.nextTier.discountPercent })}
                     </p>

@@ -14,17 +14,12 @@ interface ProductDetailModalProps {
 
 export default function ProductDetailModal({ product, onClose }: ProductDetailModalProps) {
   const t = useTranslations("shop");
-  const tc = useTranslations("currency");
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  const getEffectivePrice = (p: Product) => p.salePrice ?? p.price;
-
   const handleWhatsApp = (product: Product) => {
-    const effectivePrice = getEffectivePrice(product);
-    const total = effectivePrice * qty;
-    const msg = `مساء الخير، حابب أطلب منتج: ${product.name} - عدد: ${qty} قطعة - الإجمالي: ${total} ج.م + مصاريف الشحن.`;
+    const msg = `مساء الخير، حابب أطلب منتج: ${product.name} - عدد: ${qty} قطعة.`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
@@ -85,17 +80,6 @@ export default function ProductDetailModal({ product, onClose }: ProductDetailMo
               <h2 className="text-2xl font-bold text-slate-light">{product.name}</h2>
               <p className="text-sm text-slate-muted/80 leading-relaxed">{product.description}</p>
 
-              <div className="flex items-center gap-3">
-                {product.salePrice ? (
-                  <>
-                    <span className="text-gold font-bold text-2xl"><bdi>{product.salePrice}</bdi> {tc("egp")}</span>
-                    <span className="text-slate-muted text-lg line-through"><bdi>{product.price}</bdi> {tc("egp")}</span>
-                  </>
-                ) : (
-                  <span className="text-slate-light font-bold text-2xl"><bdi>{product.price}</bdi> {tc("egp")}</span>
-                )}
-              </div>
-
               <div className="flex items-center gap-4">
                 <span className="text-sm text-slate-muted">{t("quantity")}</span>
                 <div className="flex items-center gap-3">
@@ -113,10 +97,6 @@ export default function ProductDetailModal({ product, onClose }: ProductDetailMo
                     <Plus className="w-4 h-4" />
                   </button>
                 </div>
-              </div>
-
-              <div className="text-sm text-slate-muted">
-                {t("total")}: <span className="text-gold font-bold"><bdi>{getEffectivePrice(product) * qty}</bdi> {tc("egp")}</span> + {t("shipping")}
               </div>
 
               <button

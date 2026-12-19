@@ -132,22 +132,6 @@
         "step3Desc": "Your items are organized in clean categories with detailed, appetizing descriptions — no prices displayed, for a focused browsing experience that highlights your dishes."
       }
     },
-    "pricing": {
-      "title": "Auto Tap Sticker Pricing",
-      "single": "Username Sticker: 200 EGP",
-      "singleDesign": "+ 50 EGP Design Fee",
-      "multiple": "Username Sticker: 200 EGP",
-      "multipleDesign": "+ 50 EGP Design Fee",
-      "logoSticker": "Logo Sticker: +50 EGP",
-      "shipping": "Shipping:",
-      "shippingCairo": "Cairo & Governorates: 70 EGP",
-      "shippingUpper": "Upper Egypt & Coastal Cities: 90 EGP",
-      "duration": "Delivery: 2 to 3 days maximum",
-      "disclaimer": "Prices include design and setup; shipping fees are calculated by region",
-      "digitalCardBase": "NFC Smart Card: {price} EGP",
-      "digitalCardPrint": "Custom Print Design: +{price} EGP",
-      "digitalCardShipping": "+ Shipping"
-    },
     "steps": {
       "stickerType": "Sticker Type",
       "platform": "Platform",
@@ -182,7 +166,7 @@
         "planType": "Plan Type",
         "singleUser": "Single User",
         "multipleUsers": "Multiple Users",
-        "group": "Group - 200 EGP + Shipping",
+        "group": "Group + Shipping",
         "displayName": "Display Name / Nickname",
         "displayNameHelper": "The name that will appear on your public profile",
         "stickerSize": "Sticker Size (cm)",
@@ -239,8 +223,6 @@
       "dropzoneText": "Tap here to upload your logo or profile image",
       "dropzoneHint": "PNG, JPG or WebP supported",
       "manualSize": "Or enter custom size (cm)",
-      "basePrice": "Base price",
-      "total": "Total",
       "usernameDesc": "Enter your social media username (e.g. @username)",
       "themeOptions": {
         "nardo-stealth": "Nardo Stealth",
@@ -305,7 +287,6 @@
       "contactWhatsapp": "Contact us for pricing & order",
       "sizeCm": "cm",
       "sizeExample": "Illustrative example of {size}cm size on a car",
-      "shippingLabel": "Shipping fees",
       "uploadingWait": "Please wait, uploading image...",
       "preview": {
         "noLinksAdded": "No links added yet",
@@ -333,13 +314,7 @@
       "title": "Order Registered Successfully!",
       "description": "Please transfer the order amount via InstaPay or Vodafone Cash to: 01095976766, then click the button below to send the transfer screenshot via WhatsApp to start instant production.",
       "whatsappBtn": "Send via WhatsApp",
-      "whatsappMessage": "New order from GoTap\nProduct: {product}\nName: {name}\nPhone: {phone}\nTotal: {total} EGP (incl. shipping {shipping} EGP)\n- Please confirm payment to start instant production",
-      "totalLine": "\nTotal: {total} {currency} (includes service, custom design + shipping {shipping} {currency})",
-      "total": {
-        "base": "Service & Design",
-        "shipping": "Shipping",
-        "total": "Total"
-      }
+      "whatsappMessage": "New order from GoTap\nProduct: {product}\nName: {name}\nPhone: {phone}\n- Please confirm payment to start instant production"
     },
     "errors": {
       "required": "This field is required",
@@ -408,7 +383,7 @@
     "regularSection": "Regular Products",
     "empty": "No products available yet",
     "featuresTitle": "Highlights",
-    "pricingTitle": "Pricing & Discounts",
+    "pricingTitle": "Quantity discounts",
     "tierHeader": "For",
     "unitPrice": "EGP / unit",
     "tierCount": "{min}+ units",
@@ -851,6 +826,7 @@
     "colorLabel": "Color",
     "qtyLabel": "Quantity",
     "unitPrice": "Unit price",
+    "discountLabel": "Discount",
     "discount": "{p}% off",
     "nextTier": "Add {n} more pieces to unlock {p}% off",
     "total": "Total",

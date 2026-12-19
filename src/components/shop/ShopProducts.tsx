@@ -12,7 +12,6 @@ import { useTilt } from "@/hooks/useTilt";
 
 export default function ShopProducts() {
   const t = useTranslations("shop");
-  const tc = useTranslations("currency");
   const locale = useLocale() as "ar" | "en";
   const { products, loading } = useCatalog();
   const tilt = useTilt(8);
@@ -60,16 +59,10 @@ export default function ShopProducts() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto flex items-center justify-between gap-3">
-                    <span className="shrink-0">
-                      <span className="text-xs text-[#6E6E73]">{t("from")} </span>
-                      <span className="text-lg font-bold text-[#1D1D1F] sm:text-xl">
-                        <bdi>{product.base_price}</bdi> {tc("egp")}
-                      </span>
-                    </span>
+                  <div className="mt-auto">
                     <Link
                       href={`/order?product=${product.id}`}
-                      className="shrink-0 rounded-full bg-[#1D1D1F] px-4 py-2 text-xs font-bold text-white transition-all hover:bg-black active:scale-95"
+                      className="block w-full rounded-full bg-[#1D1D1F] px-4 py-2 text-center text-xs font-bold text-white transition-all hover:bg-black active:scale-95"
                     >
                       {t("orderNow")}
                     </Link>

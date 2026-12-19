@@ -17,14 +17,11 @@ interface SuccessModalProps {
   onClose: () => void;
   onWhatsappClick?: () => void;
   orderDetails?: OrderDetails;
-  totalPrice?: number;
-  shippingFee?: number;
 }
 
-export default function SuccessModal({ isOpen, onClose, onWhatsappClick, orderDetails, totalPrice, shippingFee }: SuccessModalProps) {
+export default function SuccessModal({ isOpen, onClose, onWhatsappClick, orderDetails }: SuccessModalProps) {
   const t = useTranslations("products.success");
   const tp = useTranslations("products");
-  const tc = useTranslations("currency");
 
   const PRODUCT_KEY: Record<string, string> = {
     "auto-tap": "autoTap",
@@ -36,17 +33,11 @@ export default function SuccessModal({ isOpen, onClose, onWhatsappClick, orderDe
     ? tp(`${PRODUCT_KEY[orderDetails.productType] || orderDetails.productType}.title`)
     : "";
 
-  const totalLine = totalPrice
-    ? t("totalLine", { total: totalPrice, currency: tc("egp"), shipping: shippingFee ?? 0 })
-    : "";
-
   const whatsappText = t("whatsappMessage", {
     product: productLabel,
     name: orderDetails?.customerName || "",
     phone: orderDetails?.phone || "",
-    total: totalPrice?.toString() || "",
-    shipping: shippingFee?.toString() || "",
-  }) + totalLine;
+  });
   const whatsappUrl = `${WHATSAPP_LINK}?text=${encodeURIComponent(whatsappText)}`;
 
   return (
@@ -88,23 +79,6 @@ export default function SuccessModal({ isOpen, onClose, onWhatsappClick, orderDe
             <p className="text-slate-muted text-sm mb-6 leading-relaxed">
               {t("description")}
             </p>
-
-            {totalPrice !== undefined && shippingFee !== undefined && (
-              <div className="mb-6 p-4 rounded-xl bg-cyan/[0.04] border border-cyan/20">
-                <div className="flex justify-between items-center text-sm mb-2">
-                  <span className="text-slate-muted">{t("total.base")}</span>
-                  <span className="text-slate-light font-medium">{totalPrice - shippingFee} {tc("egp")}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm mb-2">
-                  <span className="text-slate-muted">{t("total.shipping")}</span>
-                  <span className="text-slate-light font-medium">{shippingFee} {tc("egp")}</span>
-                </div>
-                <div className="border-t border-cyan/20 my-2 pt-2 flex justify-between items-center">
-                  <span className="text-cyan font-bold">{t("total.total")}</span>
-                  <span className="text-cyan font-bold text-lg">{totalPrice} {tc("egp")}</span>
-                </div>
-              </div>
-            )}
 
             <PrimaryButton
               onClick={() => {

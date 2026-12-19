@@ -349,7 +349,7 @@ export default function OrderBuilder({ initialProductId }: OrderBuilderProps) {
     if (payload.variantLabel) lines.push(`${t("waVariant")}: ${payload.variantLabel[locale]}`);
     if (payload.color) lines.push(`${t("waColor")}: ${getColorName(payload.color, locale)}`);
     lines.push(`${t("waQty")}: ${payload.qty}`);
-    lines.push(`${t("waTotal")}: ${payload.totalPrice} ${t("egp")}`);
+    if (payload.discountPercent > 0) lines.push(t("discount", { p: payload.discountPercent }));
     lines.push(`${t("waTheme")}: ${CAFE_THEMES[payload.theme]?.label[locale] ?? payload.theme}`);
     lines.push(`${t("waPlace")}: ${payload.placeName}`);
     lines.push("");
@@ -532,9 +532,6 @@ export default function OrderBuilder({ initialProductId }: OrderBuilderProps) {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold sm:text-sm">{p.shortName[locale]}</span>
-                        <span className="block text-[11px] text-[#6E6E73]">
-                          {p.base_price} {t("egp")}
-                        </span>
                       </span>
                     </button>
                   );
@@ -648,26 +645,16 @@ export default function OrderBuilder({ initialProductId }: OrderBuilderProps) {
                 </div>
               </div>
 
-              {pricing && (
+              {pricing && (pricing.discountPercent > 0 || pricing.nextTier) && (
                 <div className="mt-5 space-y-2 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-4 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#6E6E73]">{t("unitPrice")}</span>
-                    <span className="font-semibold">
-                      {pricing.unitPrice} {t("egp")}
-                      {pricing.discountPercent > 0 && (
-                        <span className="ms-2 rounded-full bg-[#1D1D1F] px-2 py-0.5 text-[10px] text-white">
-                          {t("discount", { p: pricing.discountPercent })}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  <div className="h-px bg-[#E5E5EA]" />
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{t("total")}</span>
-                    <span className="font-brand text-xl font-bold">
-                      {pricing.total} {t("egp")}
-                    </span>
-                  </div>
+                  {pricing.discountPercent > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#6E6E73]">{t("discountLabel")}</span>
+                      <span className="rounded-full bg-[#1D1D1F] px-2.5 py-0.5 text-xs font-semibold text-white">
+                        {t("discount", { p: pricing.discountPercent })}
+                      </span>
+                    </div>
+                  )}
                   {pricing.nextTier && (
                     <p className="text-xs font-semibold text-[#1D1D1F]">
                       {t("nextTier", { n: pricing.nextTier.minQty - qty, p: pricing.nextTier.discountPercent })}

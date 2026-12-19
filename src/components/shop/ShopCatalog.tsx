@@ -12,7 +12,6 @@ import { Link } from "@/i18n/routing";
 
 export default function ShopCatalog() {
   const t = useTranslations("shop");
-  const tc = useTranslations("currency");
   const { products, loading } = useCatalog();
   const locale = useLocale() as "ar" | "en";
 
@@ -110,26 +109,20 @@ export default function ShopCatalog() {
 
                 <div className="mb-4 space-y-2 rounded-2xl border border-[#E5E5EA] bg-[#F5F5F7] p-3">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-[#6E6E73]">{t("pricingTitle")}</p>
-                  {product.discount_tiers.map((tier) => {
-                    const unit = Math.round(product.base_price * (1 - tier.discountPercent / 100));
-                    return (
-                      <div key={tier.minQty} className="flex items-center justify-between text-sm">
-                        <span className="text-[#6E6E73]">
-                          {tier.minQty === 1 ? t("tierSingular") : t("tierCount", { min: tier.minQty })}
+                  {product.discount_tiers.map((tier) => (
+                    <div key={tier.minQty} className="flex items-center justify-between text-sm">
+                      <span className="text-[#6E6E73]">
+                        {tier.minQty === 1 ? t("tierSingular") : t("tierCount", { min: tier.minQty })}
+                      </span>
+                      {tier.discountPercent > 0 ? (
+                        <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success">
+                          {t("discountBadge", { p: tier.discountPercent })}
                         </span>
-                        <span className="flex items-center gap-2">
-                          {tier.discountPercent > 0 ? (
-                            <span className="text-[10px] font-bold text-success">{t("discountBadge", { p: tier.discountPercent })}</span>
-                          ) : (
-                            <span className="text-[10px] text-[#86868B]">{t("noDiscount")}</span>
-                          )}
-                          <span className="font-bold text-[#1D1D1F]">
-                            <bdi>{unit}</bdi> {tc("egp")}
-                          </span>
-                        </span>
-                      </div>
-                    );
-                  })}
+                      ) : (
+                        <span className="text-[10px] text-[#86868B]">{t("noDiscount")}</span>
+                      )}
+                    </div>
+                  ))}
                 </div>
 
                 <Link

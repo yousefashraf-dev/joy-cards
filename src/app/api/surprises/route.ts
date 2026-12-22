@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { normalizeSurpriseTheme } from "@/lib/surprise-schema";
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,6 +17,9 @@ export async function POST(req: NextRequest) {
     const db = getAdminDb();
     const docRef = await db.collection("surprises").add({
       ...body,
+      theme: normalizeSurpriseTheme(body.theme),
+      songTitle: typeof body.songTitle === "string" ? body.songTitle : "",
+      songArtist: typeof body.songArtist === "string" ? body.songArtist : "",
       active: body.active !== undefined ? body.active : true,
       createdAt: new Date(),
     });
@@ -44,15 +48,19 @@ export async function GET(req: NextRequest) {
       const data = d.data();
       return {
         id: d.id,
+        theme: normalizeSurpriseTheme(data.theme),
         title: data.title,
         message: data.message,
         password: data.password,
         senderName: data.senderName || "",
         recipientName: data.recipientName || "",
         musicUrl: data.musicUrl || "",
+        songTitle: data.songTitle || "",
+        songArtist: data.songArtist || "",
         coverPhoto: data.coverPhoto || "",
         caption: data.caption || "",
         startDate: data.startDate || "",
+        startDateLabel: data.startDateLabel || "",
         confessionDate: data.confessionDate || "",
         confessionLabel: data.confessionLabel || "",
         photos: data.photos || [],

@@ -635,3 +635,10 @@ body:has(.admin-shell) {
   background-color: #FFFFFF;
   color: #1D1D1F;
 }
+
+/* Birthday surprise theme (cream paper + navy ink) */
+html:has(.bday-root),
+body:has(.bday-root) {
+  background-color: #F2EFE8;
+  color: #2C3F72;
+}

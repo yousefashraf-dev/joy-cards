@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
 import { isAdminRequest } from "@/lib/admin-auth";
+import { normalizeSurpriseTheme } from "@/lib/surprise-schema";
 
 export async function GET(
   _req: NextRequest,
@@ -22,6 +23,7 @@ export async function GET(
     return NextResponse.json({
       id: doc.id,
       title: data.title,
+      theme: normalizeSurpriseTheme(data.theme),
       active: data.active,
       requiresPassword: true,
     });
@@ -44,6 +46,9 @@ export async function PUT(
     }
     const { id } = await params;
     const body = await req.json();
+    if (body && typeof body === "object" && "theme" in body) {
+      body.theme = normalizeSurpriseTheme(body.theme);
+    }
     const db = getAdminDb();
     await db.collection("surprises").doc(id).update(body);
     return NextResponse.json({ success: true });

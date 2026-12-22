@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { getAdminDb } from "@/lib/firebase";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { normalizeSurpriseTheme } from "@/lib/surprise-schema";
 
 export const dynamic = "force-dynamic";
 
@@ -44,11 +45,14 @@ export async function POST(
 
     return NextResponse.json({
       id: doc.id,
+      theme: normalizeSurpriseTheme(data.theme),
       title: data.title,
       message: data.message,
       senderName: data.senderName || "",
       recipientName: data.recipientName || "",
       musicUrl: data.musicUrl || "",
+      songTitle: data.songTitle || "",
+      songArtist: data.songArtist || "",
       coverPhoto: data.coverPhoto || "",
       caption: data.caption || "",
       startDate: data.startDate || "",

@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Edit3, Trash2, Link2, Eye, EyeOff, Share2 } from "lucide-react";
-import type { Surprise } from "@/lib/surprise-schema";
+import { normalizeSurpriseTheme, type Surprise } from "@/lib/surprise-schema";
 
 interface SurpriseTableProps {
   surprises: Surprise[];
@@ -78,6 +78,11 @@ export default function SurpriseTable({ surprises, onEdit, onRefresh }: Surprise
               <span className={`text-xs px-2 py-0.5 rounded-full ${surprise.active ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}>
                 {surprise.active ? "نشط" : "معطّل"}
               </span>
+              {normalizeSurpriseTheme(surprise.theme) === "birthday" && (
+                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500">
+                  🎂 عيد ميلاد
+                </span>
+              )}
               {surprise.createdVia === "link" && (
                 <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 flex items-center gap-1">
                   <Share2 className="w-3 h-3" /> عبر لينك

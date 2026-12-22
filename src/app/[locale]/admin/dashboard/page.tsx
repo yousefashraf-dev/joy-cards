@@ -67,6 +67,7 @@ export default function AdminDashboardPage() {
   const [surprises, setSurprises] = useState<Surprise[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [copiedCreateLink, setCopiedCreateLink] = useState(false);
+  const [copiedBirthdayLink, setCopiedBirthdayLink] = useState(false);
 
   useEffect(() => {
     if (authenticated && activeTab === "cafes") {
@@ -242,22 +243,40 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex items-center gap-4">
             {activeTab === "surprises" && (
-              <button
-                onClick={() => {
-                  const url = `${window.location.origin}/ar/surprise/create`;
-                  navigator.clipboard.writeText(url).then(() => {
-                    setCopiedCreateLink(true);
-                    setTimeout(() => setCopiedCreateLink(false), 3000);
-                  }).catch(() => prompt("انسخ لينك الإنشاء:", url));
-                }}
-                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                  copiedCreateLink
-                    ? "border-green-200 bg-green-50 text-green-700"
-                    : "border-[#D2D2D7] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]"
-                }`}
-              >
-                {copiedCreateLink ? <><Check className="w-4 h-4" /> تم النسخ!</> : <><Share2 className="w-4 h-4" /> نسخ لينك الإنشاء</>}
-              </button>
+              <>
+                <button
+                  onClick={() => {
+                    const url = `${window.location.origin}/ar/surprise/create`;
+                    navigator.clipboard.writeText(url).then(() => {
+                      setCopiedCreateLink(true);
+                      setTimeout(() => setCopiedCreateLink(false), 3000);
+                    }).catch(() => prompt("انسخ لينك الإنشاء:", url));
+                  }}
+                  className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                    copiedCreateLink
+                      ? "border-green-200 bg-green-50 text-green-700"
+                      : "border-[#D2D2D7] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  }`}
+                >
+                  {copiedCreateLink ? <><Check className="w-4 h-4" /> تم النسخ!</> : <><Share2 className="w-4 h-4" /> نسخ لينك الإنشاء</>}
+                </button>
+                <button
+                  onClick={() => {
+                    const url = `${window.location.origin}/ar/surprise/create?theme=birthday`;
+                    navigator.clipboard.writeText(url).then(() => {
+                      setCopiedBirthdayLink(true);
+                      setTimeout(() => setCopiedBirthdayLink(false), 3000);
+                    }).catch(() => prompt("انسخ لينك إنشاء مفاجأة عيد الميلاد:", url));
+                  }}
+                  className={`hidden md:flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                    copiedBirthdayLink
+                      ? "border-green-200 bg-green-50 text-green-700"
+                      : "border-[#D2D2D7] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  }`}
+                >
+                  {copiedBirthdayLink ? <><Check className="w-4 h-4" /> تم النسخ!</> : <><Share2 className="w-4 h-4" /> لينك عيد الميلاد 🎂</>}
+                </button>
+              </>
             )}
             {activeTab !== "orders" && activeTab !== "hero" && activeTab !== "page-orders" && (
               <button

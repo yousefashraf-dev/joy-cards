@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Hand } from "lucide-react";
+import { ChevronRight, ExternalLink, Hand } from "lucide-react";
+import { Link } from "@/i18n/routing";
 import DemoPhoneFrame from "@/components/menu-demo/DemoPhoneFrame";
+import { TREE_MENU_PATH } from "@/lib/constants";
 import { DEMO_MENUS, type DemoMenuId } from "@/lib/demo-menus";
 
 const SWATCHES: Record<DemoMenuId, string> = {
@@ -76,6 +78,16 @@ export default function DemoMenuInteractive() {
         <p className="mt-3 text-[11px] leading-relaxed text-[#86868B]">
           {t("showcaseSampleNote")}
         </p>
+
+        <Link
+          href={TREE_MENU_PATH}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-black active:scale-95 sm:w-auto"
+        >
+          {t("liveMenuCta")}
+          <ExternalLink className="h-4 w-4" />
+        </Link>
       </div>
 
       <div className="relative">

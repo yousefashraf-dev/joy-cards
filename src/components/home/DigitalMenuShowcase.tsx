@@ -7,9 +7,11 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   UtensilsCrossed,
 } from "lucide-react";
 import { Link } from "@/i18n/routing";
+import { TREE_MENU_PATH } from "@/lib/constants";
 import {
   MENU_SHOWCASE_INTERVAL_MS,
   MENU_SHOWCASE_SLIDES,
@@ -95,13 +97,22 @@ export default function DigitalMenuShowcase() {
               </p>
 
 
-              <div className="mt-8">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/digital-menu"
                   className="inline-flex items-center gap-2 rounded-full bg-[#1D1D1F] px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-black active:scale-95"
                 >
                   {t("cta")}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                </Link>
+                <Link
+                  href={TREE_MENU_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#D2D2D7] bg-white px-6 py-3 text-sm font-semibold text-[#1D1D1F] transition-all hover:bg-[#F5F5F7] active:scale-95"
+                >
+                  {t("liveMenuCta")}
+                  <ExternalLink className="h-4 w-4" />
                 </Link>
               </div>
             </div>

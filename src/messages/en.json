@@ -417,6 +417,7 @@
     "title": "Your Menu. One Tap Away.",
     "desc": "Update prices and dishes in seconds — no reprinting.",
     "cta": "Check It Out",
+    "liveMenuCta": "Live menu experience — Click here",
     "carouselLabel": "Digital menu sample designs",
     "slides": {
       "classic": {
@@ -448,6 +449,7 @@
     "demoHintTitle": "Try the tabs",
     "demoHint": "Tap a category inside the menu to see different dishes and prices.",
     "showcaseSampleNote": "All names, dishes, and prices are samples.",
+    "liveMenuCta": "Live menu experience — Click here",
     "waysTitle": "3 Ways to Open the Menu",
     "waysDesc": "Choose the method that suits your place.",
     "ways": {

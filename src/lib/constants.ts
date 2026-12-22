@@ -12,6 +12,8 @@ export const GAS_CAFE_URL = process.env.NEXT_PUBLIC_GAS_CAFE_URL || GAS_URL;
 
 export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://gotap.vercel.app";
 
+export const TREE_MENU_PATH = "/menu/menutree";
+
 export const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dliaxor9r";
 
 export const PRICES = {

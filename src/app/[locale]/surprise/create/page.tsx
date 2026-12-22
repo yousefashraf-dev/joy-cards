@@ -9,10 +9,7 @@ import { seededRandom } from "@/lib/seeded-random";
 import type { GalleryPhoto, SurpriseTheme } from "@/lib/surprise-schema";
 import ThemePicker from "@/components/surprise/ThemePicker";
 
-const CLASSIC_DEFAULT_TITLE = "مفاجأة خاصة 💖";
-const CLASSIC_DEFAULT_MESSAGE = "عملتلك حاجة كدة كريتيف خصيصاً ليك! هل تقبل تكون معايا للأبد؟";
-const BIRTHDAY_DEFAULT_TITLE = "عيد ميلاد سعيد 💙";
-const BIRTHDAY_DEFAULT_MESSAGE = "كل سنة وأنت طيب يا أغلى حد في الدنيا ❤️\nبحبك أوي وربنا يخليك ليا، وعقبال سنين كتير نعيشها مع بعض 🎂";
+const BIRTHDAY_FALLBACK_TITLE = "عيد ميلاد سعيد 💙";
 
 function SurpriseCreateContent() {
   const searchParams = useSearchParams();
@@ -23,22 +20,19 @@ function SurpriseCreateContent() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const [theme, setTheme] = useState<SurpriseTheme>(initialTheme);
-  const [title, setTitle] = useState(initialTheme === "birthday" ? BIRTHDAY_DEFAULT_TITLE : CLASSIC_DEFAULT_TITLE);
-  const [message, setMessage] = useState(initialTheme === "birthday" ? BIRTHDAY_DEFAULT_MESSAGE : CLASSIC_DEFAULT_MESSAGE);
-  const [password, setPassword] = useState("love");
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [password, setPassword] = useState("");
   const [senderName, setSenderName] = useState("");
   const [recipientName, setRecipientName] = useState("");
-  const [musicUrl, setMusicUrl] = useState("");
   const [musicFile, setMusicFile] = useState<File | null>(null);
-  const [songTitle, setSongTitle] = useState("");
-  const [songArtist, setSongArtist] = useState("");
   const [coverPhotoFile, setCoverPhotoFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState("");
-  const [caption, setCaption] = useState(initialTheme === "birthday" ? "" : "بحبك 💖");
+  const [caption, setCaption] = useState("");
   const [startDate, setStartDate] = useState("");
-  const [startDateLabel, setStartDateLabel] = useState("من يوم ما اتقابلنا");
+  const [startDateLabel, setStartDateLabel] = useState("");
   const [confessionDate, setConfessionDate] = useState("");
-  const [confessionLabel, setConfessionLabel] = useState("يوم ما قولتلك بحبك");
+  const [confessionLabel, setConfessionLabel] = useState("");
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [newPhotoCaptions, setNewPhotoCaptions] = useState<string[]>([]);
@@ -50,9 +44,6 @@ function SurpriseCreateContent() {
 
   const handleThemeChange = useCallback((next: SurpriseTheme) => {
     setTheme(next);
-    setTitle((prev) => (prev === CLASSIC_DEFAULT_TITLE || prev === BIRTHDAY_DEFAULT_TITLE ? (next === "birthday" ? BIRTHDAY_DEFAULT_TITLE : CLASSIC_DEFAULT_TITLE) : prev));
-    setMessage((prev) => (prev === CLASSIC_DEFAULT_MESSAGE || prev === BIRTHDAY_DEFAULT_MESSAGE ? (next === "birthday" ? BIRTHDAY_DEFAULT_MESSAGE : CLASSIC_DEFAULT_MESSAGE) : prev));
-    setCaption((prev) => (prev === "بحبك 💖" || prev === "" ? (next === "birthday" ? "" : "بحبك 💖") : prev));
   }, []);
 
   const inputClass = "w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-white/40 focus:outline-none focus:border-pink-400/60 focus:bg-white/15 transition-all duration-300 text-base backdrop-blur-sm";
@@ -98,9 +89,9 @@ function SurpriseCreateContent() {
   }, []);
 
   const computedTitle = theme === "birthday"
-    ? (recipientName.trim() ? `Happy Birthday ${recipientName.trim()}` : (title.trim() || BIRTHDAY_DEFAULT_TITLE))
+    ? (recipientName.trim() ? `Happy Birthday ${recipientName.trim()}` : (title.trim() || BIRTHDAY_FALLBACK_TITLE))
     : title.trim();
-  const canSubmit = !saving && !!message.trim() && !!password.trim() && (theme === "birthday" || !!title.trim());
+  const canSubmit = !saving && !!message.trim() && (theme === "birthday" || !!title.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,7 +102,7 @@ function SurpriseCreateContent() {
       let coverUrl = "";
       if (theme === "classic" && coverPhotoFile) coverUrl = await uploadFile(coverPhotoFile);
 
-      let finalMusicUrl = musicUrl.trim();
+      let finalMusicUrl = "";
       if (musicFile) finalMusicUrl = await uploadAudio(musicFile);
 
       const uploadedPhotos: GalleryPhoto[] = [...photos];
@@ -131,8 +122,8 @@ function SurpriseCreateContent() {
           senderName: senderName.trim(),
           recipientName: recipientName.trim(),
           musicUrl: finalMusicUrl,
-          songTitle: songTitle.trim(),
-          songArtist: songArtist.trim(),
+          songTitle: musicFile ? musicFile.name.replace(/\.[^.]+$/, "") : "",
+          songArtist: "",
           coverPhoto: coverUrl,
           caption: caption.trim(),
           startDate,
@@ -141,7 +132,7 @@ function SurpriseCreateContent() {
           confessionLabel: confessionLabel.trim(),
           photos: uploadedPhotos,
           finalLetter: finalLetter.trim(),
-          active: true,
+          active: false,
           createdVia: "link",
         }),
       });
@@ -175,7 +166,7 @@ function SurpriseCreateContent() {
           <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl">
             <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 1, repeat: Infinity }} className="text-6xl mb-6">🎉</motion.div>
             <h2 className="text-2xl font-bold text-white mb-3">المفاجأة جاهزة!</h2>
-            <p className="text-white/60 mb-6">ابعت اللينك ده للشخص اللي عايز تبعتله المفاجأة</p>
+            <p className="text-white/60 mb-6">اللينك جاهز، وهيتم تفعيله قبل ما تبعته للشخص اللي عايز المفاجأة</p>
             <div className="bg-black/30 rounded-xl p-4 mb-6 border border-white/10">
               <p className="text-pink-300 text-sm break-all font-mono">{typeof window !== "undefined" ? window.location.origin : ""}/ar/surprise/{createdId}</p>
             </div>
@@ -211,7 +202,7 @@ function SurpriseCreateContent() {
               {theme === "classic" ? (
                 <div>
                   <label className={labelClass}>العنوان</label>
-                  <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
+                  <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثال: مفاجأة خاصة 💖" className={inputClass} />
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
@@ -233,18 +224,18 @@ function SurpriseCreateContent() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={theme === "birthday" ? 5 : 3}
-                  placeholder={theme === "birthday" ? "اكتب رسالتك من القلب..." : "اكتب الرسالة التمهيدية هنا..."}
+                  placeholder={theme === "birthday" ? "مثال: كل سنة وأنت طيب يا أغلى حد في الدنيا ❤️" : "مثال: عملتلك حاجة كتير كريتيف خصيصاً ليك..."}
                   className={inputClass + " resize-none"}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={labelClass}>كلمة السر 🔑</label>
-                  <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+                  <label className={labelClass}>كلمة السر 🔑 (اختياري)</label>
+                  <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="مثال: 1234" className={inputClass} />
                 </div>
                 <div>
-                  <label className={labelClass}>موسيقى 🎵</label>
-                  <input ref={musicRef} type="file" accept="audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setMusicFile(f); setMusicUrl(""); } }} />
+                  <label className={labelClass}>الأغنية 🎵</label>
+                  <input ref={musicRef} type="file" accept="audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setMusicFile(f); } }} />
                   {musicFile ? (
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
                       <span className="text-xs text-white/60 flex-1 truncate">🎵 {musicFile.name}</span>
@@ -252,37 +243,20 @@ function SurpriseCreateContent() {
                     </div>
                   ) : (
                     <button type="button" onClick={() => musicRef.current?.click()} className="w-full py-3 rounded-xl border border-dashed border-white/10 text-white/40 text-xs hover:border-pink-400/40 hover:text-pink-300 transition-all">
-                      اضغط لرفع ملف MP3
+                      اضغط لرفع ملف الأغنية (MP3)
                     </button>
                   )}
                 </div>
               </div>
-              {theme === "birthday" && (
-                <>
-                  <p className="text-xs text-white/45">
-                    لازم ترفع ملف الأغنية (MP3) عشان الموسيقى تشتغل — اسم الأغنية والفنان دول للعرض بس على مشغل Best Song.
-                  </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className={labelClass}>اسم الأغنية 🎧</label>
-                      <input type="text" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="مثال: Mesh Habibi Bas" className={inputClass} />
-                    </div>
-                    <div>
-                      <label className={labelClass}>الفنان</label>
-                      <input type="text" value={songArtist} onChange={(e) => setSongArtist(e.target.value)} placeholder="مثال: Angham" className={inputClass} />
-                    </div>
-                  </div>
-                </>
-              )}
               {theme === "classic" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass}>انت مين؟</label>
-                    <input type="text" value={senderName} onChange={(e) => setSenderName(e.target.value)} placeholder="اسمك" className={inputClass} />
+                    <input type="text" value={senderName} onChange={(e) => setSenderName(e.target.value)} placeholder="مثال: أحمد" className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>للمين؟</label>
-                    <input type="text" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} placeholder="اسم الشخص" className={inputClass} />
+                    <input type="text" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} placeholder="مثال: سارة" className={inputClass} />
                   </div>
                 </div>
               )}
@@ -305,7 +279,7 @@ function SurpriseCreateContent() {
                 )}
                 <div>
                   <label className={labelClass}>النص تحت الصورة</label>
-                  <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="بحبك 💖" className={inputClass} />
+                  <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="مثال: بحبك 💖" className={inputClass} />
                 </div>
               </div>
             )}
@@ -316,7 +290,7 @@ function SurpriseCreateContent() {
                 <h3 className="text-sm font-semibold text-pink-300">العدادات ⏱️ (اختياري)</h3>
                 <div>
                   <label className={labelClass}>تسمية العداد الأول</label>
-                  <input type="text" value={startDateLabel} onChange={(e) => setStartDateLabel(e.target.value)} placeholder="من يوم ما اتقابلنا" className={inputClass} />
+                  <input type="text" value={startDateLabel} onChange={(e) => setStartDateLabel(e.target.value)} placeholder="مثال: من يوم ما اتقابلنا" className={inputClass} />
                 </div>
                 <div>
                   <label className={labelClass}>تاريخ البداية</label>
@@ -324,7 +298,7 @@ function SurpriseCreateContent() {
                 </div>
                 <div>
                   <label className={labelClass}>تسمية العداد التاني</label>
-                  <input type="text" value={confessionLabel} onChange={(e) => setConfessionLabel(e.target.value)} placeholder="يوم ما قولتلك بحبك" className={inputClass} />
+                  <input type="text" value={confessionLabel} onChange={(e) => setConfessionLabel(e.target.value)} placeholder="مثال: يوم ما قولتلك بحبك" className={inputClass} />
                 </div>
                 <div>
                   <label className={labelClass}>تاريخ الاعتراف</label>
@@ -351,14 +325,14 @@ function SurpriseCreateContent() {
                 {photos.map((p, i) => (
                   <div key={`e-${i}`} className="flex items-center gap-2">
                     <img src={p.url} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
-                    <input type="text" value={p.caption} onChange={(e) => updatePhotoCaption(i, e.target.value)} placeholder={theme === "birthday" ? "اكتب ذكرى تحت الصورة..." : "Caption..."} className={inputClass + " flex-1 text-sm py-2"} />
+                    <input type="text" value={p.caption} onChange={(e) => updatePhotoCaption(i, e.target.value)} placeholder={theme === "birthday" ? "مثال: أول صورة ليا معاك ❤️" : "مثال: تعليق على الصورة..."} className={inputClass + " flex-1 text-sm py-2"} />
                     <button type="button" onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))} className="text-red-400 p-1"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 ))}
                 {photoFiles.map((f, i) => (
                   <div key={`f-${i}`} className="flex items-start gap-2">
                     <img src={URL.createObjectURL(f)} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
-                    <input type="text" value={newPhotoCaptions[i] || ""} onChange={(e) => setNewPhotoCaptions((prev) => prev.map((c, j) => j === i ? e.target.value : c))} placeholder={theme === "birthday" ? "اكتب ذكرى تحت الصورة..." : "Caption..."} className={inputClass + " flex-1 text-sm py-2"} />
+                    <input type="text" value={newPhotoCaptions[i] || ""} onChange={(e) => setNewPhotoCaptions((prev) => prev.map((c, j) => j === i ? e.target.value : c))} placeholder={theme === "birthday" ? "مثال: أول صورة ليا معاك ❤️" : "مثال: تعليق على الصورة..."} className={inputClass + " flex-1 text-sm py-2"} />
                     <button type="button" onClick={() => { setPhotoFiles((prev) => prev.filter((_, j) => j !== i)); setNewPhotoCaptions((prev) => prev.filter((_, j) => j !== i)); }} className="text-red-400 p-1"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 ))}
@@ -373,7 +347,7 @@ function SurpriseCreateContent() {
               <textarea
                 value={finalLetter}
                 onChange={(e) => setFinalLetter(e.target.value)}
-                placeholder={theme === "birthday" ? "لو حابب تضيف كلمة أخيرة تظهر بعد الصور..." : "اكتب رسالتك الطويلة هنا..."}
+                placeholder={theme === "birthday" ? "مثال: لو حابب تضيف كلمة أخيرة تظهر بعد الصور..." : "مثال: اكتب رسالتك الطويلة هنا..."}
                 rows={5}
                 className={inputClass + " resize-none"}
               />

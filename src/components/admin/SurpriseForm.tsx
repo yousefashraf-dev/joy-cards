@@ -12,17 +12,14 @@ interface SurpriseFormProps {
   onCancel: () => void;
 }
 
-const CLASSIC_DEFAULT_TITLE = "مفاجأة خاصة 💖";
-const CLASSIC_DEFAULT_MESSAGE = "عملتلك حاجة كدة كريتيف خصيصاً ليك! هل تقبل تكون معايا للأبد؟";
-const BIRTHDAY_DEFAULT_TITLE = "عيد ميلاد سعيد 💙";
-const BIRTHDAY_DEFAULT_MESSAGE = "كل سنة وأنت طيب يا أغلى حد في الدنيا ❤️\nبحبك أوي وربنا يخليك ليا، وعقبال سنين كتير نعيشها مع بعض 🎂";
+const BIRTHDAY_FALLBACK_TITLE = "عيد ميلاد سعيد 💙";
 
 export default function SurpriseForm({ surprise, onSuccess, onCancel }: SurpriseFormProps) {
   const [saving, setSaving] = useState(false);
   const [theme, setTheme] = useState<SurpriseTheme>(() => normalizeSurpriseTheme(surprise?.theme));
-  const [title, setTitle] = useState(surprise?.title || CLASSIC_DEFAULT_TITLE);
-  const [message, setMessage] = useState(surprise?.message || CLASSIC_DEFAULT_MESSAGE);
-  const [password, setPassword] = useState(surprise?.password || "love");
+  const [title, setTitle] = useState(surprise?.title || "");
+  const [message, setMessage] = useState(surprise?.message || "");
+  const [password, setPassword] = useState(surprise?.password || "");
   const [senderName, setSenderName] = useState(surprise?.senderName || "");
   const [recipientName, setRecipientName] = useState(surprise?.recipientName || "");
   const [musicUrl, setMusicUrl] = useState(surprise?.musicUrl || "");
@@ -32,11 +29,11 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
   const [coverPhoto, setCoverPhoto] = useState(surprise?.coverPhoto || "");
   const [coverPhotoFile, setCoverPhotoFile] = useState<File | null>(null);
   const [coverPhotoPreview, setCoverPhotoPreview] = useState(surprise?.coverPhoto || "");
-  const [caption, setCaption] = useState(() => surprise?.caption || (normalizeSurpriseTheme(surprise?.theme) === "birthday" ? "" : "بحبك 💖"));
+  const [caption, setCaption] = useState(surprise?.caption || "");
   const [startDate, setStartDate] = useState(surprise?.startDate || "");
-  const [startDateLabel, setStartDateLabel] = useState(surprise?.startDateLabel || "من يوم ما اتقابلنا");
+  const [startDateLabel, setStartDateLabel] = useState(surprise?.startDateLabel || "");
   const [confessionDate, setConfessionDate] = useState(surprise?.confessionDate || "");
-  const [confessionLabel, setConfessionLabel] = useState(surprise?.confessionLabel || "يوم ما قولتلك بحبك");
+  const [confessionLabel, setConfessionLabel] = useState(surprise?.confessionLabel || "");
   const [photos, setPhotos] = useState<GalleryPhoto[]>(surprise?.photos || []);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [newPhotoCaptions, setNewPhotoCaptions] = useState<string[]>([]);
@@ -106,17 +103,12 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
 
   const handleThemeChange = useCallback((next: SurpriseTheme) => {
     setTheme(next);
-    if (!surprise?.id) {
-      setTitle((prev) => (prev === CLASSIC_DEFAULT_TITLE || prev === BIRTHDAY_DEFAULT_TITLE ? (next === "birthday" ? BIRTHDAY_DEFAULT_TITLE : CLASSIC_DEFAULT_TITLE) : prev));
-      setMessage((prev) => (prev === CLASSIC_DEFAULT_MESSAGE || prev === BIRTHDAY_DEFAULT_MESSAGE ? (next === "birthday" ? BIRTHDAY_DEFAULT_MESSAGE : CLASSIC_DEFAULT_MESSAGE) : prev));
-      setCaption((prev) => (prev === "بحبك 💖" || prev === "" ? (next === "birthday" ? "" : "بحبك 💖") : prev));
-    }
-  }, [surprise?.id]);
+  }, []);
 
   const computedTitle = theme === "birthday"
-    ? (recipientName.trim() ? `Happy Birthday ${recipientName.trim()}` : (title.trim() || BIRTHDAY_DEFAULT_TITLE))
+    ? (recipientName.trim() ? `Happy Birthday ${recipientName.trim()}` : (title.trim() || BIRTHDAY_FALLBACK_TITLE))
     : title.trim();
-  const canSubmit = !saving && !!message.trim() && !!password.trim() && (theme === "birthday" || !!title.trim());
+  const canSubmit = !saving && !!message.trim() && (theme === "birthday" || !!title.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,7 +150,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
         confessionLabel: confessionLabel.trim(),
         photos: uploadedPhotos,
         finalLetter: finalLetter.trim(),
-        active: true,
+        active: surprise?.active ?? true,
       };
 
       if (surprise?.id) {
@@ -223,7 +215,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
           {theme === "classic" ? (
             <div>
               <label className={labelClass}>العنوان</label>
-              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مفاجأة خاصة 💖" className={inputClass} />
+              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثال: مفاجأة خاصة 💖" className={inputClass} />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4">
@@ -244,19 +236,19 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder={theme === "birthday" ? "اكتب رسالتك من القلب..." : "اكتب الرسالة التمهيدية هنا..."}
+              placeholder={theme === "birthday" ? "مثال: كل سنة وأنت طيب يا أغلى حد في الدنيا ❤️" : "مثال: عملتلك حاجة كتير كريتيف خصيصاً ليك..."}
               rows={theme === "birthday" ? 5 : 3}
               className={inputClass + " resize-none"}
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>كلمة السر 🔑</label>
-              <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="love" className={inputClass} />
+              <label className={labelClass}>كلمة السر 🔑 (اختياري)</label>
+              <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="مثال: 1234" className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>الموسيقى 🎵</label>
-              <input ref={musicRef} type="file" accept="audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setMusicFile(f); setMusicUrl(""); } }} />
+              <label className={labelClass}>الأغنية 🎵</label>
+              <input ref={musicRef} type="file" accept="audio/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setMusicFile(f); setMusicUrl(""); setSongTitle(f.name.replace(/\.[^.]+$/, "")); setSongArtist(""); } }} />
               {musicFile ? (
                 <div className="flex items-center gap-2 p-2 rounded-lg bg-white/5 border border-white/10">
                   <span className="text-xs text-slate-muted flex-1 truncate">🎵 {musicFile.name}</span>
@@ -269,28 +261,11 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
                 </div>
               ) : (
                 <button type="button" onClick={() => musicRef.current?.click()} className="w-full py-2.5 rounded-lg border border-dashed border-white/10 text-slate-muted text-xs hover:border-pink-400/40 hover:text-pink-400 transition-all">
-                  اضغط لرفع ملف MP3
+                  اضغط لرفع ملف الأغنية (MP3)
                 </button>
               )}
             </div>
           </div>
-          {theme === "birthday" && (
-            <>
-              <p className="text-[11px] text-slate-muted/70">
-                لازم ترفع ملف الأغنية (MP3) عشان الموسيقى تشتغل — اسم الأغنية والفنان دول للعرض بس على مشغل Best Song.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className={labelClass}>اسم الأغنية 🎧</label>
-                  <input type="text" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} placeholder="مثال: Mesh Habibi Bas" className={inputClass} />
-                </div>
-                <div>
-                  <label className={labelClass}>الفنان</label>
-                  <input type="text" value={songArtist} onChange={(e) => setSongArtist(e.target.value)} placeholder="مثال: Angham" className={inputClass} />
-                </div>
-              </div>
-            </>
-          )}
           {theme === "classic" && (
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -328,7 +303,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
             </div>
             <div>
               <label className={labelClass}>النص تحت الصورة</label>
-              <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="بحبك 💖" className={inputClass} />
+              <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="مثال: بحبك 💖" className={inputClass} />
             </div>
           </div>
         )}
@@ -339,7 +314,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
             <h3 className="text-sm font-semibold text-gold mb-2">العدادات ⏱️</h3>
             <div>
               <label className={labelClass}>تسمية العداد الأول</label>
-              <input type="text" value={startDateLabel} onChange={(e) => setStartDateLabel(e.target.value)} placeholder="من يوم ما اتقابلنا" className={inputClass} />
+              <input type="text" value={startDateLabel} onChange={(e) => setStartDateLabel(e.target.value)} placeholder="مثال: من يوم ما اتقابلنا" className={inputClass} />
             </div>
             <div>
               <label className={labelClass}>تاريخ البداية</label>
@@ -347,7 +322,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
             </div>
             <div>
               <label className={labelClass}>تسمية العداد التاني</label>
-              <input type="text" value={confessionLabel} onChange={(e) => setConfessionLabel(e.target.value)} placeholder="يوم ما قولتلك بحبك" className={inputClass} />
+              <input type="text" value={confessionLabel} onChange={(e) => setConfessionLabel(e.target.value)} placeholder="مثال: يوم ما قولتلك بحبك" className={inputClass} />
             </div>
             <div>
               <label className={labelClass}>تاريخ الاعتراف</label>
@@ -380,7 +355,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
             {photos.map((photo, i) => (
               <div key={`existing-${i}`} className="flex items-start gap-3 p-2 rounded-lg bg-white/5 border border-white/5">
                 <img src={photo.url} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
-                <input type="text" value={photo.caption} onChange={(e) => updatePhotoCaption(i, e.target.value)} placeholder={theme === "birthday" ? "اكتب ذكرى تحت الصورة..." : "Caption..."} className={inputClass + " flex-1"} />
+                <input type="text" value={photo.caption} onChange={(e) => updatePhotoCaption(i, e.target.value)} placeholder={theme === "birthday" ? "مثال: أول صورة ليا معاك ❤️" : "مثال: تعليق على الصورة..."} className={inputClass + " flex-1"} />
                 <button type="button" onClick={() => removeGalleryPhoto(i)} className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg shrink-0"><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
@@ -388,7 +363,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
             {photoFiles.map((file, i) => (
               <div key={`new-${i}`} className="flex items-start gap-3 p-2 rounded-lg bg-white/5 border border-white/5">
                 <img src={URL.createObjectURL(file)} alt="" className="w-16 h-16 rounded-lg object-cover shrink-0" />
-                <input type="text" value={newPhotoCaptions[i] || ""} onChange={(e) => setNewPhotoCaptions((prev) => prev.map((c, j) => j === i ? e.target.value : c))} placeholder={theme === "birthday" ? "اكتب ذكرى تحت الصورة..." : "Caption..."} className={inputClass + " flex-1"} />
+                <input type="text" value={newPhotoCaptions[i] || ""} onChange={(e) => setNewPhotoCaptions((prev) => prev.map((c, j) => j === i ? e.target.value : c))} placeholder={theme === "birthday" ? "مثال: أول صورة ليا معاك ❤️" : "مثال: تعليق على الصورة..."} className={inputClass + " flex-1"} />
                 <button type="button" onClick={() => removeGalleryFile(i)} className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg shrink-0"><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
@@ -403,7 +378,7 @@ export default function SurpriseForm({ surprise, onSuccess, onCancel }: Surprise
           <textarea
             value={finalLetter}
             onChange={(e) => setFinalLetter(e.target.value)}
-            placeholder={theme === "birthday" ? "لو حابب تضيف كلمة أخيرة تظهر بعد الصور..." : "اكتب رسالتك الطويلة هنا... الرسالة اللي هتظهر في آخر شاشة"}
+            placeholder={theme === "birthday" ? "مثال: لو حابب تضيف كلمة أخيرة تظهر بعد الصور..." : "مثال: اكتب رسالتك الطويلة هنا..."}
             rows={6}
             className={inputClass + " resize-none"}
           />

@@ -39,7 +39,7 @@ export async function POST(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     const stored = String(data.password || "").trim().toLowerCase();
-    if (!safeEqualNormalized(input, stored)) {
+    if (stored && !safeEqualNormalized(input, stored)) {
       return NextResponse.json({ error: "Wrong password" }, { status: 401 });
     }
 

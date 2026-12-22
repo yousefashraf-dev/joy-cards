@@ -25,7 +25,7 @@ export async function GET(
       title: data.title,
       theme: normalizeSurpriseTheme(data.theme),
       active: data.active,
-      requiresPassword: true,
+      requiresPassword: Boolean(data.password && String(data.password).trim()),
     });
   } catch (error) {
     console.error("API GET /surprises/[id] error:", error);

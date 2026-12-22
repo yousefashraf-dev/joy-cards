@@ -76,7 +76,7 @@ export default function SurpriseTable({ surprises, onEdit, onRefresh }: Surprise
             <div className="flex items-center gap-2">
               <h3 className="text-slate-light font-semibold truncate">{surprise.title}</h3>
               <span className={`text-xs px-2 py-0.5 rounded-full ${surprise.active ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}>
-                {surprise.active ? "نشط" : "معطّل"}
+                {surprise.active ? "نشط" : surprise.createdVia === "link" ? "بانتظار التفعيل" : "معطّل"}
               </span>
               {normalizeSurpriseTheme(surprise.theme) === "birthday" && (
                 <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500">

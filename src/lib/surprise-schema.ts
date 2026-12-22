@@ -61,6 +61,5 @@ export interface SurpriseViewData {
 export function validateSurprise(data: Partial<Surprise>): string | null {
   if (!data.title?.trim()) return "العنوان مطلوب";
   if (!data.message?.trim()) return "الرسالة مطلوبة";
-  if (!data.password?.trim()) return "كلمة السر مطلوبة";
   return null;
 }

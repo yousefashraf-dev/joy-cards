@@ -29,20 +29,44 @@ export default function SurprisePage() {
 
   useEffect(() => {
     if (!id) return;
-    fetch(`/api/surprises/${id}`)
-      .then((r) => {
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const r = await fetch(`/api/surprises/${id}`);
         if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then((d) => {
+        const d = await r.json();
+        if (cancelled) return;
+
+        const metaTheme = normalizeSurpriseTheme(d.theme);
         setTitle(d.title || "");
-        setTheme(normalizeSurpriseTheme(d.theme));
-        setLoading(false);
-      })
-      .catch(() => {
-        setNotFound(true);
-        setLoading(false);
-      });
+        setTheme(metaTheme);
+
+        if (d.requiresPassword === false) {
+          const unlockRes = await fetch(`/api/surprises/${id}/unlock`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: "" }),
+          });
+          if (!unlockRes.ok) throw new Error();
+          const raw = await unlockRes.json();
+          if (cancelled) return;
+          const unlockedTheme = normalizeSurpriseTheme(raw.theme ?? metaTheme);
+          setData({ ...raw, theme: unlockedTheme });
+          setTheme(unlockedTheme);
+          setUnlocked(true);
+        }
+      } catch {
+        if (!cancelled) setNotFound(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   const handlePasswordSubmit = useCallback(async () => {
@@ -92,7 +116,7 @@ export default function SurprisePage() {
         <div className="text-center">
           <div className="text-6xl mb-4">💔</div>
           <h1 className="text-2xl font-bold text-white mb-2">المفاجأة مش موجودة</h1>
-          <p className="text-white/50">ممكن اللينك يكون غلط أو المفاجأة اتمسحت</p>
+          <p className="text-white/50">ممكن اللينك يكون غلط، أو المفاجأة لسه مش متفعلة، أو اتمسحت</p>
         </div>
       </div>
     );

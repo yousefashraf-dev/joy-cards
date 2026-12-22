@@ -15,15 +15,19 @@ export async function POST(req: NextRequest) {
     }
     const body = await req.json();
     const db = getAdminDb();
+    const isAdmin = isAdminRequest(req);
+    const createdVia: "admin" | "link" = body.createdVia === "link" || !isAdmin ? "link" : "admin";
+    const active = createdVia === "link" ? false : body.active !== false;
     const docRef = await db.collection("surprises").add({
       ...body,
       theme: normalizeSurpriseTheme(body.theme),
       songTitle: typeof body.songTitle === "string" ? body.songTitle : "",
       songArtist: typeof body.songArtist === "string" ? body.songArtist : "",
-      active: body.active !== undefined ? body.active : true,
+      createdVia,
+      active,
       createdAt: new Date(),
     });
-    return NextResponse.json({ id: docRef.id }, { status: 201 });
+    return NextResponse.json({ id: docRef.id, active }, { status: 201 });
   } catch (error) {
     console.error("API POST /surprises error:", error);
     return NextResponse.json(

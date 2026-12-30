@@ -8,7 +8,7 @@ export type LeadStatus =
 
 export type LeadCategory = "cafe" | "restaurant" | "other";
 
-export type MessageType = "first" | "followup" | "reply";
+export type MessageType = "first" | "short" | "followup" | "reply";
 
 export type SocialPlatform = "facebook" | "instagram" | "tiktok";
 

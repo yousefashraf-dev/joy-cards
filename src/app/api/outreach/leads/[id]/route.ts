@@ -67,7 +67,7 @@ export async function PATCH(
     }
 
     if ("lastMessageType" in body) {
-      if (["first", "followup", "reply"].includes(body.lastMessageType)) {
+      if (["first", "short", "followup", "reply"].includes(body.lastMessageType)) {
         patch.lastMessageType = body.lastMessageType;
       }
     }

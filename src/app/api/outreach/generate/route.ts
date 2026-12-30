@@ -16,6 +16,7 @@ export const maxDuration = 60;
 
 const TYPE_LABELS: Record<MessageType, string> = {
   first: "أول تواصل",
+  short: "أول تواصل قصير",
   followup: "متابعة",
   reply: "رد",
 };
@@ -33,7 +34,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const id = typeof body?.id === "string" ? body.id : "";
     const type: MessageType =
-      body?.type === "followup" || body?.type === "reply" ? body.type : "first";
+      body?.type === "short" || body?.type === "followup" || body?.type === "reply"
+        ? body.type
+        : "first";
     const note = typeof body?.note === "string" ? body.note.slice(0, 1000).trim() : "";
 
     if (!id) {

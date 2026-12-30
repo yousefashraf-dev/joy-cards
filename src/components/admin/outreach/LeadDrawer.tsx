@@ -18,6 +18,7 @@ import {
   Save,
   Clock,
   Send,
+  Link2,
 } from "lucide-react";
 import {
   formatPhone,
@@ -57,9 +58,30 @@ interface LeadDrawerProps {
 
 const MSG_TYPES: { value: MessageType; label: string }[] = [
   { value: "first", label: "أول تواصل" },
+  { value: "short", label: "أول تواصل قصير (بدون لينكات)" },
   { value: "followup", label: "متابعة" },
   { value: "reply", label: "رد على سؤال" },
 ];
+
+function stripLinks(text: string): string {
+  const kept: string[] = [];
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (/https?:\/\//i.test(line)) {
+      const rest = line
+        .replace(/https?:\/\/\S+/gi, "")
+        .replace(/[:：\-–—]\s*$/, "")
+        .trim();
+      // Drop pure link lines or short link labels left behind.
+      if (rest.length < 12) continue;
+      kept.push(rest);
+    } else {
+      kept.push(line);
+    }
+  }
+  return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
 
 export default function LeadDrawer({ lead, now, onClose, onChanged, onDeleted }: LeadDrawerProps) {
   const [form, setForm] = useState({
@@ -82,6 +104,7 @@ export default function LeadDrawer({ lead, now, onClose, onChanged, onDeleted }:
   const [marking, setMarking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedPlain, setCopiedPlain] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [aiInfo, setAiInfo] = useState<string | null>(null);
   const [events, setEvents] = useState<SourceEvent[]>([]);
@@ -117,6 +140,24 @@ export default function LeadDrawer({ lead, now, onClose, onChanged, onDeleted }:
       setCopied(true);
       setNotice("تم نسخ الرسالة");
       setTimeout(() => setCopied(false), 2000);
+    }
+  }, [message, copyText]);
+
+  const handleCopyWithoutLinks = useCallback(async () => {
+    if (!message.trim()) {
+      setNotice("ولّد رسالة الأول");
+      return;
+    }
+    const plain = stripLinks(message);
+    if (!plain) {
+      setNotice("الرسالة الحالية مفيهاش لينكات — انسخها عادي");
+      return;
+    }
+    const ok = await copyText(plain);
+    if (ok) {
+      setCopiedPlain(true);
+      setNotice("تم نسخ الرسالة بدون لينكات");
+      setTimeout(() => setCopiedPlain(false), 2000);
     }
   }, [message, copyText]);
 
@@ -413,6 +454,10 @@ export default function LeadDrawer({ lead, now, onClose, onChanged, onDeleted }:
                 {copied ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "تم النسخ" : "نسخ الرسالة"}
               </button>
+              <button type="button" onClick={() => void handleCopyWithoutLinks()} className={btnSecondary}>
+                {copiedPlain ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Link2 className="h-3.5 w-3.5" />}
+                {copiedPlain ? "تم النسخ" : "نسخ بدون لينكات"}
+              </button>
             </div>
             {form.phone && (
               <p className="mt-2 flex items-center gap-1 text-xs text-[#6E6E73]">
@@ -473,6 +518,15 @@ export default function LeadDrawer({ lead, now, onClose, onChanged, onDeleted }:
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => void handleCopy()} className={btnSecondary} disabled={!message.trim()}>
                 <Copy className="h-3.5 w-3.5" /> نسخ الرسالة
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyWithoutLinks()}
+                className={btnSecondary}
+                disabled={!message.trim()}
+              >
+                {copiedPlain ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Link2 className="h-3.5 w-3.5" />}
+                {copiedPlain ? "تم النسخ" : "نسخ بدون لينكات"}
               </button>
               <button type="button" onClick={openWhatsApp} className={btnSecondary} disabled={!form.phone}>
                 <Send className="h-3.5 w-3.5" /> فتح واتساب بالرسالة

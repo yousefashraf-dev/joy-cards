@@ -124,6 +124,15 @@ export function buildTemplateMessage(params: {
     lead.category === "cafe" ? "كافيهكم" : lead.category === "restaurant" ? "مطعمكم" : "مكانكم";
   const sender = settings.senderName?.trim() || "فريق GoTap";
 
+  if (type === "short") {
+    return [
+      "السلام عليكم،",
+      `نحن ${sender}، ونقدم ل${placeFormal} بروفايلاً رقمياً متكاملاً: منيو رقمي بكود QR وNFC على قطعة أكريليك شيك، مع كل صفحات السوشيال ميديا وتقييم جوجل في مكان واحد.`,
+      "القطعة تبدأ من 250 جنيه، وفيه خصومات على الأعداد.",
+      "لو حابب أبعثلك التفاصيل والنموذج التجريبي، قوللي وأنا أرسلهم على طول.",
+    ].join("\n");
+  }
+
   if (type === "followup") {
     return [
       "السلام عليكم،",
@@ -198,7 +207,9 @@ export async function generateOutreachMessage(params: {
     categoryLabel(lead.category),
     lead.area,
     lead.notes || "",
-    type === "first" ? "بروفايل رقمي متكامل سوشيال ميديا تقييم جوجل منيو رقمي QR NFC طباعة تعديل سعر 250 خصومات الأعداد" : "",
+    type === "first" || type === "short"
+      ? "بروفايل رقمي متكامل سوشيال ميديا تقييم جوجل منيو رقمي QR NFC طباعة تعديل سعر 250 خصومات الأعداد"
+      : "",
     type === "followup" ? "متابعة" : "",
     note || "",
   ]
@@ -216,6 +227,8 @@ export async function generateOutreachMessage(params: {
   const typeInstructions: Record<MessageType, string> = {
     first:
       'النوع: أول تواصل. اكتب رسالة قصيرة (8–10 سطور كحد أقصى) رسمية ومهذبة وقوية وجذابة: ابدأ بـ «السلام عليكم» مباشرةً (بدون «تحية طيبة وبعد» أو أي مقدمة تقليدية)، ثم تعريف موجز بفريق GoTap والخدمة كبروفايل رقمي متكامل يجمع (المنيو الرقمي بكود QR وNFC + كل صفحات السوشيال ميديا + تقييم جوجل والمراجعات + وسائل التواصل) في مكان واحد، ثم 4 نقاط قصيرة تبدأ بـ "•" (جمع السوشيال ميديا وتقييم جوجل، المنيو الرقمي بكود QR/NFC على قطعة أكريليك شيك، تعديل الأسعار فورًا بدون إعادة طباعة، وأن القطعة تبدأ من 250 جنيه مع خصومات على الأعداد)، ثم لينك الديمو في سطر، ثم لينك صفحة GoTap في سطر، ثم سؤال ختامي مهذب.',
+    short:
+      'النوع: أول تواصل قصير جداً وبدون أي لينكات نهائياً (ممنوع وضع أي رابط في الرسالة). ابدأ بـ «السلام عليكم» مباشرةً بدون «تحية طيبة وبعد»، ثم سطرين أو ثلاثة فقط: عرّف بفريق GoTap وأن الخدمة بروفايل رقمي متكامل يجمع المنيو الرقمي (QR وNFC على قطعة أكريليك شيك) مع كل صفحات السوشيال ميديا وتقييم جوجل، واذكر أن القطعة تبدأ من 250 جنيه مع خصومات على الأعداد، واختم بسؤال مهذب: هل ترغب أن نرسل لك التفاصيل والنموذج التجريبي؟ لا تضع أي لينكات ولا قوائم نقطية.',
     followup:
       "النوع: متابعة رسمية مهذبة بعد عدم الرد. من 3 لـ 4 سطور قصيرة، ذكّر برسالتك السابقة بلطف، وأعد إرسال لينك الديمو، دون أي إلحاح، واختم بعبارة مهذبة.",
     reply:
@@ -245,7 +258,7 @@ ${typeInstructions[type]}
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
       ],
-      { temperature: type === "first" ? 0.45 : 0.4, maxTokens: 2000 }
+      { temperature: type === "first" || type === "short" ? 0.55 : 0.4, maxTokens: 2000 }
     );
 
     let message = sanitizeMessage(text);
@@ -259,6 +272,16 @@ ${typeInstructions[type]}
         return line;
       })
       .join("\n");
+
+    // Short intro messages must never contain links (better for Facebook deliverability).
+    if (type === "short") {
+      message = message
+        .split("\n")
+        .filter((line) => !/https?:\/\//i.test(line))
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
 
     // Safety net: make sure the key links survived generation.
     if (type === "first") {

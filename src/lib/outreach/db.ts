@@ -68,7 +68,12 @@ export function serializeLead(id: string, data: Record<string, unknown>): Outrea
   if (asString(data.sourceUrl)) lead.sourceUrl = asString(data.sourceUrl);
   if (asString(data.notes)) lead.notes = asString(data.notes);
   if (asString(data.messageDraft)) lead.messageDraft = asString(data.messageDraft);
-  if (data.lastMessageType === "first" || data.lastMessageType === "followup" || data.lastMessageType === "reply") {
+  if (
+    data.lastMessageType === "first" ||
+    data.lastMessageType === "short" ||
+    data.lastMessageType === "followup" ||
+    data.lastMessageType === "reply"
+  ) {
     lead.lastMessageType = data.lastMessageType;
   }
   if (typeof data.followUpAt === "number") lead.followUpAt = data.followUpAt;

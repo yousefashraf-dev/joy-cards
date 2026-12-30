@@ -29,7 +29,10 @@ export async function POST(req: NextRequest) {
     );
     if (categories.length === 0) categories.push("cafe", "restaurant");
 
-    const { candidates, events } = await runDiscovery({ area, categories });
+    const rawRound = Number(body?.round);
+    const round = Number.isFinite(rawRound) ? Math.max(0, Math.min(200, Math.floor(rawRound))) : 0;
+
+    const { candidates, events } = await runDiscovery({ area, categories, round });
 
     // Flag candidates that already exist in the leads list.
     const existing = await listLeads();

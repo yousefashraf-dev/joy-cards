@@ -276,8 +276,14 @@ export default function LeadDrawer({ lead, now, onClose, onChanged, onDeleted }:
         return;
       }
       if (message.trim()) {
-        await copyText(message);
-        setNotice("تم نسخ الرسالة — الصقها في الشات بعد ما الصفحة تفتح");
+        if (platform === "facebook") {
+          const plain = stripLinks(message);
+          await copyText(plain || message);
+          setNotice("تم نسخ الرسالة بدون لينكات (فيسبوك بيرفض اللينكات) — الصقها في الشات بعد ما الصفحة تفتح");
+        } else {
+          await copyText(message);
+          setNotice("تم نسخ الرسالة — الصقها في الشات بعد ما الصفحة تفتح");
+        }
       }
       window.open(url, "_blank", "noopener,noreferrer");
     },

@@ -136,11 +136,7 @@ const INSTAGRAM_RESERVED = new Set([
   "p", "reel", "reels", "explore", "tv", "stories", "accounts", "direct",
   "emoji", "developer", "about", "legal", "privacy", "terms", "api",
   "graphql", "challenge", "session", "web", "directory", "locations",
-]);
-
-const TIKTOK_RESERVED = new Set([
-  "video", "tag", "music", "discover", "foryou", "live", "search", "upload",
-  "login", "signup", "about", "legal", "t", "share",
+  "popular", "invites", "contact", "activity", "notifications", "audio",
 ]);
 
 function normalizeHost(url: URL): string {
@@ -203,12 +199,10 @@ export function normalizeSocialUrl(
     return { platform, url: `https://www.instagram.com/${segments[0]}/` };
   }
 
-  // tiktok
+  // tiktok — accept profile URLs only (skip video/photo links whose title is just a caption).
   const first = segments[0];
   if (!first.startsWith("@") || first.length < 2) return null;
-  if (segments[1] && TIKTOK_RESERVED.has(segments[1].toLowerCase())) {
-    // video link -> still points to the creator profile
-  }
+  if (segments.length > 1) return null;
   return { platform, url: `https://www.tiktok.com/${first}` };
 }
 

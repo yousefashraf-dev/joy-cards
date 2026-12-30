@@ -17,6 +17,7 @@ import { requestText } from "./http";
 import type {
   DiscoveredLead,
   LeadCategory,
+  SocialPlatform,
   SourceEvent,
 } from "./types";
 
@@ -94,8 +95,14 @@ function resolveDdgHref(href: string): string | null {
 const ddgCache = new Map<string, { at: number; results: DdgResult[] }>();
 let ddgBlockedUntil = 0;
 
-export async function searchDuckDuckGo(query: string, limit = 10): Promise<DdgResult[]> {
-  const cached = ddgCache.get(query);
+export async function searchDuckDuckGo(
+  query: string,
+  limit = 10,
+  offset = 0
+): Promise<DdgResult[]> {
+  const safeOffset = Math.max(0, Math.min(50, Math.floor(offset || 0)));
+  const cacheKey = `${query}|${safeOffset}`;
+  const cached = ddgCache.get(cacheKey);
   if (cached && Date.now() - cached.at < 10 * 60 * 1000) {
     return cached.results.slice(0, limit);
   }
@@ -103,7 +110,8 @@ export async function searchDuckDuckGo(query: string, limit = 10): Promise<DdgRe
     throw new Error("DuckDuckGo حظر البحث مؤقتاً — استنى دقيقة وجرب تاني");
   }
 
-  const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+  const offsetParam = safeOffset > 0 ? `&s=${safeOffset}` : "";
+  const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}${offsetParam}`;
   const { status, text } = await fetchText(url, 12000);
   if (status === 202 || status === 429) {
     ddgBlockedUntil = Date.now() + 75 * 1000;
@@ -141,7 +149,7 @@ export async function searchDuckDuckGo(query: string, limit = 10): Promise<DdgRe
     ...item,
     snippet: snippets[i] || "",
   }));
-  ddgCache.set(query, { at: Date.now(), results });
+  ddgCache.set(cacheKey, { at: Date.now(), results });
   return results;
 }
 
@@ -149,33 +157,92 @@ export async function searchDuckDuckGo(query: string, limit = 10): Promise<DdgRe
 /* DuckDuckGo discovery                                                */
 /* ------------------------------------------------------------------ */
 
-const CATEGORY_QUERY_LABEL: Record<Exclude<LeadCategory, "other">, string> = {
-  cafe: "كافيهات",
-  restaurant: "مطاعم",
-};
+type QueryTemplate = (area: string) => string;
 
-function buildDdgQueries(area: string, categories: LeadCategory[]): { query: string; category: LeadCategory }[] {
-  const queries: { query: string; category: LeadCategory }[] = [];
-  const active = categories.filter((c) => c !== "other");
+const CAFE_QUERY_TEMPLATES: QueryTemplate[] = [
+  (a) => `site:facebook.com كافيهات ${a}`,
+  (a) => `site:instagram.com كافيهات ${a}`,
+  (a) => `كافيهات ${a} انستجرام`,
+  (a) => `كافيهات ${a} تليفون`,
+  (a) => `كافيهات ${a} فيسبوك`,
+  (a) => `كافي شوب ${a}`,
+  (a) => `كافيه ${a}`,
+  (a) => `قهوة ${a} انستجرام`,
+  (a) => `كوفي شوب ${a}`,
+  (a) => `كافيهات ${a} وسط البلد`,
+  (a) => `site:tiktok.com كافيه ${a}`,
+  (a) => `كافيهات ${a} شارع`,
+];
+
+const RESTAURANT_QUERY_TEMPLATES: QueryTemplate[] = [
+  (a) => `site:facebook.com مطاعم ${a}`,
+  (a) => `site:instagram.com مطاعم ${a}`,
+  (a) => `مطاعم ${a} تليفون`,
+  (a) => `مطاعم ${a} فيسبوك`,
+  (a) => `مطاعم ${a} انستجرام`,
+  (a) => `مشويات ${a}`,
+  (a) => `بيتزا ${a}`,
+  (a) => `كشري ${a}`,
+  (a) => `بروست ${a}`,
+  (a) => `شاورما ${a}`,
+  (a) => `مطاعم ${a} دليفري`,
+  (a) => `site:tiktok.com مطعم ${a}`,
+];
+
+interface DdgDiscoveryQuery {
+  query: string;
+  category: LeadCategory;
+  offset: number;
+}
+
+function buildDdgQueries(
+  area: string,
+  categories: LeadCategory[],
+  round: number
+): DdgDiscoveryQuery[] {
+  const active = categories.filter(
+    (c): c is "cafe" | "restaurant" => c === "cafe" || c === "restaurant"
+  );
+  const perCategory: Partial<Record<"cafe" | "restaurant", DdgDiscoveryQuery[]>> = {};
+
   for (const category of active) {
-    const label = CATEGORY_QUERY_LABEL[category as Exclude<LeadCategory, "other">];
-    // Keep the number of queries small — DuckDuckGo's HTML endpoint throttles
-    // quickly when hit with many back-to-back searches.
-    queries.push({ query: `site:facebook.com ${label} ${area}`, category });
-    queries.push({ query: `site:instagram.com ${label} ${area}`, category });
-    if (active.length === 1) {
-      queries.push({ query: `site:tiktok.com ${label} ${area}`, category });
+    const templates = category === "cafe" ? CAFE_QUERY_TEMPLATES : RESTAURANT_QUERY_TEMPLATES;
+    const list: DdgDiscoveryQuery[] = [];
+    // Two query variants per round. Once the templates cycle, move to deeper
+    // result pages so repeated searches keep surfacing new places.
+    for (let j = 0; j < 2; j++) {
+      const slot = round * 2 + j;
+      const index = slot % templates.length;
+      const cycle = Math.floor(slot / templates.length);
+      const offset = (cycle % 3) * 10;
+      list.push({ query: templates[index](area), category, offset });
+    }
+    perCategory[category] = list;
+  }
+
+  // Interleave categories so throttling still leaves us with results from both.
+  const queries: DdgDiscoveryQuery[] = [];
+  const maxLen = Math.max(0, ...Object.values(perCategory).map((l) => (l ? l.length : 0)));
+  for (let i = 0; i < maxLen; i++) {
+    for (const category of active) {
+      const item = perCategory[category]?.[i];
+      if (item) queries.push(item);
     }
   }
   return queries;
 }
 
+const ARTICLE_TITLE_RE =
+  /دليلك|أفضل\s+(كافيهات|مطاعم|اماكن|أماكن)|افضل\s+(كافيهات|مطاعم)|احلي\s+(كافيهات|مطاعم)|أحلى\s+(كافيهات|مطاعم)|أماكن\s+الخروج|اسعارها|أسعارها|قائمة\s+(أفضل|افضل)/;
+
 async function duckduckgoDiscover(params: {
   area: string;
   categories: LeadCategory[];
+  round?: number;
 }): Promise<{ items: DiscoveredLead[]; detail: string }> {
   const { area, categories } = params;
-  const queries = buildDdgQueries(area, categories);
+  const round = Math.max(0, Math.floor(params.round || 0));
+  const queries = buildDdgQueries(area, categories, round);
   const start = Date.now();
   const deadlineMs = 24000;
 
@@ -185,10 +252,10 @@ async function duckduckgoDiscover(params: {
   let failedQueries = 0;
   let lastError = "";
 
-  for (const { query, category } of queries) {
+  for (const { query, category, offset } of queries) {
     if (Date.now() - start > deadlineMs) break;
     try {
-      const results = await searchDuckDuckGo(query, 10);
+      const results = await searchDuckDuckGo(query, 10, offset);
       okQueries += 1;
       for (const r of results) {
         const social = detectSocialUrl(r.url);
@@ -196,13 +263,14 @@ async function duckduckgoDiscover(params: {
 
         const name = cleanSocialTitle(r.title, social.platform);
         if (!isValidLeadName(name) || isGenericPlaceName(name, area)) continue;
+        if (name.length > 60 || ARTICLE_TITLE_RE.test(name)) continue;
 
         const dedupeKey = `${social.platform}:${social.url.toLowerCase()}`;
         if (seen.has(dedupeKey)) continue;
         seen.add(dedupeKey);
 
         const phones = extractPhones(`${r.title} ${r.snippet}`);
-        const refined = classifyCategory(name, category);
+        const refined = classifyCategory(`${name} ${r.snippet}`, category);
         const item: DiscoveredLead = {
           name,
           category: refined === "other" ? category : refined,
@@ -228,10 +296,11 @@ async function duckduckgoDiscover(params: {
     throw new Error(lastError || "تعذر الاتصال ببحث DuckDuckGo");
   }
 
+  const roundNote = round > 0 ? ` (جولة ${round + 1})` : "";
   const detail =
     failedQueries > 0
-      ? `تم تشغيل ${okQueries} بحث (فشل ${failedQueries})`
-      : `تم تشغيل ${okQueries} بحث`;
+      ? `تم تشغيل ${okQueries} بحث${roundNote} (فشل ${failedQueries})`
+      : `تم تشغيل ${okQueries} بحث${roundNote}`;
   return { items, detail };
 }
 
@@ -434,6 +503,169 @@ async function osmDiscover(area: string): Promise<{ items: DiscoveredLead[]; det
 }
 
 /* ------------------------------------------------------------------ */
+/* Foursquare Places (free tier, no credit card, needs API key)        */
+/* ------------------------------------------------------------------ */
+
+interface FoursquarePlace {
+  fsq_place_id?: string;
+  name?: string;
+  tel?: string | null;
+  website?: string | null;
+  social_media?: {
+    facebook_id?: string | null;
+    instagram?: string | null;
+  } | null;
+  categories?: { fsq_category_id?: string; name?: string }[];
+  location?: {
+    formatted_address?: string;
+    locality?: string;
+    region?: string;
+  };
+}
+
+function socialUrlFromHandle(
+  raw: string | null | undefined,
+  platform: SocialPlatform
+): string | undefined {
+  if (!raw) return undefined;
+  const value = raw.trim();
+  if (!value) return undefined;
+  if (/^https?:\/\//i.test(value)) {
+    return normalizeSocialUrl(value, platform)?.url;
+  }
+  const handle = value.replace(/^@/, "").replace(/^\/+|\/+$/g, "");
+  if (!handle) return undefined;
+  const url =
+    platform === "instagram"
+      ? `https://www.instagram.com/${handle}`
+      : platform === "facebook"
+        ? `https://www.facebook.com/${handle}`
+        : `https://www.tiktok.com/@${handle}`;
+  return normalizeSocialUrl(url, platform)?.url;
+}
+
+async function foursquareDiscover(params: {
+  area: string;
+  categories: LeadCategory[];
+}): Promise<{ items: DiscoveredLead[]; detail: string }> {
+  const key = (process.env.FOURSQUARE_API_KEY || "").trim();
+  if (!key) {
+    return {
+      items: [],
+      detail: "غير مفعّل — أضف FOURSQUARE_API_KEY المجاني (بدون بطاقة) من foursquare.com/developers",
+    };
+  }
+
+  const { area, categories } = params;
+  const coords = await geocodeArea(area);
+  if (!coords) throw new Error("تعذر تحديد موقع المنطقة");
+
+  const queries: { query: string; fallback: LeadCategory }[] = [];
+  if (categories.includes("cafe")) {
+    queries.push({ query: "cafe", fallback: "cafe" });
+    queries.push({ query: "coffee", fallback: "cafe" });
+  }
+  if (categories.includes("restaurant")) {
+    queries.push({ query: "restaurant", fallback: "restaurant" });
+    queries.push({ query: "مطعم", fallback: "restaurant" });
+  }
+  if (queries.length === 0) {
+    queries.push({ query: "cafe", fallback: "cafe" });
+    queries.push({ query: "restaurant", fallback: "restaurant" });
+  }
+
+  const items: DiscoveredLead[] = [];
+  const seen = new Set<string>();
+  let okCalls = 0;
+  let lastError = "";
+
+  for (const q of queries) {
+    try {
+      const searchParams = new URLSearchParams({
+        query: q.query,
+        ll: `${coords.lat},${coords.lon}`,
+        radius: "7000",
+        limit: "50",
+        sort: "DISTANCE",
+        fields: "fsq_place_id,name,location,tel,website,social_media,categories,latitude,longitude",
+      });
+      const res = await requestText(
+        `https://places-api.foursquare.com/places/search?${searchParams.toString()}`,
+        {
+          headers: {
+            Authorization: `Bearer ${key}`,
+            "X-Places-Api-Version": "2025-06-17",
+            Accept: "application/json",
+          },
+          timeoutMs: 16000,
+        }
+      );
+      if (res.status === 401 || res.status === 403) {
+        throw new Error("مفتاح Foursquare مرفوض — تأكد أنه Service API Key");
+      }
+      if (res.status !== 200) {
+        lastError = `HTTP ${res.status}`;
+        continue;
+      }
+      okCalls += 1;
+
+      let data: { results?: FoursquarePlace[] };
+      try {
+        data = JSON.parse(res.text) as { results?: FoursquarePlace[] };
+      } catch {
+        lastError = "رد غير صالح من Foursquare";
+        continue;
+      }
+
+      for (const place of data.results || []) {
+        const name = (place.name || "").replace(/\s+/g, " ").trim();
+        if (!isValidLeadName(name) || isGenericPlaceName(name, area)) continue;
+
+        const keyName = nameKey(name, area);
+        if (!keyName || seen.has(keyName)) continue;
+        seen.add(keyName);
+
+        const categoryText = (place.categories || [])
+          .map((c) => c.name || "")
+          .join(" ");
+        const refined = classifyCategory(`${categoryText} ${name}`, q.fallback);
+
+        const item: DiscoveredLead = {
+          name,
+          category: refined === "other" ? q.fallback : refined,
+          area,
+          source: "foursquare",
+          snippet: place.location?.formatted_address || undefined,
+        };
+
+        if (place.tel) {
+          const phone = extractPhones(place.tel)[0] || normalizePhone(place.tel) || undefined;
+          if (phone) item.phone = phone;
+        }
+        const instagram = socialUrlFromHandle(place.social_media?.instagram, "instagram");
+        if (instagram) item.instagram = instagram;
+        const facebook = socialUrlFromHandle(place.social_media?.facebook_id, "facebook");
+        if (facebook) item.facebook = facebook;
+
+        if (place.website) {
+          const social = detectSocialUrl(place.website);
+          if (social && !item[social.platform]) item[social.platform] = social.url;
+        }
+        items.push(item);
+      }
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+      if (lastError.includes("مرفوض")) throw new Error(lastError);
+    }
+  }
+
+  if (okCalls === 0) {
+    throw new Error(lastError || "تعذر الاتصال بـ Foursquare");
+  }
+  return { items, detail: `${items.length} مكان من Foursquare (${okCalls} بحث)` };
+}
+
+/* ------------------------------------------------------------------ */
 /* Director: run all sources in parallel, merge & dedupe               */
 /* ------------------------------------------------------------------ */
 
@@ -456,11 +688,13 @@ function mergeInto(base: DiscoveredLead, incoming: DiscoveredLead): void {
 export async function runDiscovery(params: {
   area: string;
   categories: LeadCategory[];
+  round?: number;
 }): Promise<{ candidates: DiscoveredLead[]; events: SourceEvent[] }> {
   const area = params.area.trim() || "شبين الكوم";
   const categories = params.categories.length
     ? params.categories
     : (["cafe", "restaurant"] as LeadCategory[]);
+  const round = Math.max(0, Math.floor(params.round || 0));
 
   const tasks: {
     source: string;
@@ -469,10 +703,16 @@ export async function runDiscovery(params: {
     run: () => Promise<{ items: DiscoveredLead[]; detail: string }>;
   }[] = [
     {
+      source: "foursquare",
+      label: "Foursquare Places",
+      timeoutMs: 45000,
+      run: () => foursquareDiscover({ area, categories }),
+    },
+    {
       source: "duckduckgo",
       label: "بحث الويب (DuckDuckGo)",
       timeoutMs: 30000,
-      run: () => duckduckgoDiscover({ area, categories }),
+      run: () => duckduckgoDiscover({ area, categories, round }),
     },
     {
       source: "menuegypt",

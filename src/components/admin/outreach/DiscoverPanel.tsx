@@ -33,8 +33,25 @@ interface DiscoverPanelProps {
   onAdded: () => void;
 }
 
-function candidateKey(c: DiscoveredLead, index: number): string {
-  return `${index}:${nameKey(c.name, c.area)}:${c.phone || ""}:${c.facebook || c.instagram || c.tiktok || ""}`;
+function candidateKey(c: DiscoveredLead): string {
+  return nameKey(c.name, c.area) || c.name.trim().toLowerCase();
+}
+
+function mergeCandidate(prev: DiscoveredLead, next: DiscoveredLead): DiscoveredLead {
+  return {
+    ...prev,
+    ...next,
+    phone: next.phone || prev.phone,
+    facebook: next.facebook || prev.facebook,
+    instagram: next.instagram || prev.instagram,
+    tiktok: next.tiktok || prev.tiktok,
+    sourceUrl: next.sourceUrl || prev.sourceUrl,
+    snippet: next.snippet || prev.snippet,
+    exists: prev.exists || next.exists,
+    sources: Array.from(
+      new Set([...(prev.sources || [prev.source]), ...(next.sources || [next.source])])
+    ),
+  };
 }
 
 export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelProps) {
@@ -48,6 +65,7 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [round, setRound] = useState(0);
 
   const categories = useMemo(() => {
     const list: LeadCategory[] = [];
@@ -63,14 +81,12 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
     }
     setLoading(true);
     setNotice(null);
-    setCandidates([]);
     setEvents([]);
-    setSelected(new Set());
     try {
       const res = await fetch("/api/outreach/discover", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area: area.trim(), categories }),
+        body: JSON.stringify({ area: area.trim(), categories, round }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -78,23 +94,56 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
         return;
       }
       const list: DiscoveredLead[] = Array.isArray(data.candidates) ? data.candidates : [];
-      setCandidates(list);
       setEvents(Array.isArray(data.events) ? data.events : []);
       setHasSearched(true);
-      const initial = new Set<string>();
-      list.forEach((c, i) => {
-        if (!c.exists) initial.add(candidateKey(c, i));
+      setRound((r) => r + 1);
+
+      const existingKeys = new Set(candidates.map(candidateKey));
+      const incomingNewKeys = Array.from(
+        new Set(
+          list
+            .map(candidateKey)
+            .filter((key, idx) => !list[idx].exists && !existingKeys.has(key))
+        )
+      );
+      setCandidates((prev) => {
+        const merged = [...prev];
+        const indexByKey = new Map<string, number>();
+        merged.forEach((c, i) => indexByKey.set(candidateKey(c), i));
+        for (const candidate of list) {
+          const key = candidateKey(candidate);
+          const idx = indexByKey.get(key);
+          if (idx !== undefined) {
+            merged[idx] = mergeCandidate(merged[idx], candidate);
+          } else {
+            indexByKey.set(key, merged.length);
+            merged.push(candidate);
+          }
+        }
+        return merged;
       });
-      setSelected(initial);
+      setSelected((prev) => new Set([...prev, ...incomingNewKeys]));
+
       if (list.length === 0) {
-        setNotice("مفيش نتايج جديدة — جرب كلمة بحث أوسع أو استخدم اللينكات السريعة تحت.");
+        setNotice("مفيش نتايج جديدة في الجولة دي — اضغط بحث تاني بعد شوية أو استخدم اللينكات السريعة تحت.");
+      } else if (incomingNewKeys.length === 0) {
+        setNotice("النتايج دي كانت موجودة بالفعل — اضغط بحث تاني لجولة جديدة.");
       }
     } catch {
       setNotice("تعذر الاتصال بالسيرفر");
     } finally {
       setLoading(false);
     }
-  }, [area, categories]);
+  }, [area, categories, round, candidates]);
+
+  const handleClearResults = useCallback(() => {
+    setCandidates([]);
+    setSelected(new Set());
+    setEvents([]);
+    setHasSearched(false);
+    setRound(0);
+    setNotice(null);
+  }, []);
 
   const toggle = useCallback((key: string) => {
     setSelected((prev) => {
@@ -106,16 +155,14 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
   }, []);
 
   const toggleAll = useCallback(() => {
-    const selectable = candidates
-      .map((c, i) => ({ c, i }))
-      .filter(({ c }) => !c.exists);
-    const allSelected = selectable.length > 0 && selectable.every(({ c, i }) => selected.has(candidateKey(c, i)));
+    const selectable = candidates.filter((c) => !c.exists);
+    const allSelected = selectable.length > 0 && selectable.every((c) => selected.has(candidateKey(c)));
     if (allSelected) setSelected(new Set());
-    else setSelected(new Set(selectable.map(({ c, i }) => candidateKey(c, i))));
+    else setSelected(new Set(selectable.map((c) => candidateKey(c))));
   }, [candidates, selected]);
 
   const handleAdd = useCallback(async () => {
-    const chosen = candidates.filter((c, i) => selected.has(candidateKey(c, i)) && !c.exists);
+    const chosen = candidates.filter((c) => selected.has(candidateKey(c)) && !c.exists);
     if (chosen.length === 0) {
       setNotice("اختار ليد واحد على الأقل");
       return;
@@ -165,15 +212,16 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
   const mapsLink = `https://www.google.com/maps/search/${encodeURIComponent(`مطاعم وكافيهات ${area}`)}`;
   const fbSearchLink = `https://www.facebook.com/search/pages/?q=${encodeURIComponent(`مطاعم كافيهات ${area}`)}`;
 
-  const selectedCount = candidates.filter((c, i) => selected.has(candidateKey(c, i)) && !c.exists).length;
+  const selectedCount = candidates.filter((c) => selected.has(candidateKey(c)) && !c.exists).length;
 
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-[#E5E5EA] bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
         <h3 className="text-sm font-bold text-[#1D1D1F]">اكتشاف مطاعم وكافيهات</h3>
         <p className="mt-1 text-xs text-[#86868B]">
-          البحث بيشتغل بمصادر مجانية بدون مفاتيح (DuckDuckGo + MenuEgypt + OpenStreetMap) وبيجيب وسائل التواصل
-          المتاحة: فيسبوك، إنستجرام، تيك توك، أو رقم تليفون.
+          البحث بيشتغل بمصادر مجانية (DuckDuckGo + MenuEgypt + OpenStreetMap + Foursquare) وبيجيب وسائل
+          التواصل المتاحة: فيسبوك، إنستجرام، تيك توك، أو رقم تليفون. كل ضغطة &quot;ابحث&quot; بتعمل جولة جديدة
+          وتجيب نتايج إضافية مختلفة — والنتايج بتتراكم عندك.
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -186,7 +234,7 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
               placeholder="مثلاً: شبين الكوم"
             />
           </div>
-          <div className="flex items-end">
+          <div className="flex items-end gap-2">
             <button
               type="button"
               onClick={() => void handleSearch()}
@@ -194,10 +242,25 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
               className={`${btnPrimary} h-[38px] px-5`}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-              {loading ? "بيدور..." : "ابحث"}
+              {loading ? "بيدور..." : round > 0 ? "ابحث (جولة جديدة)" : "ابحث"}
             </button>
+            {(candidates.length > 0 || round > 0) && (
+              <button
+                type="button"
+                onClick={handleClearResults}
+                disabled={loading}
+                className={`${btnSecondary} h-[38px]`}
+              >
+                مسح النتائج
+              </button>
+            )}
           </div>
         </div>
+        {round > 0 && (
+          <p className="mt-2 text-[11px] text-[#86868B]">
+            تم تشغيل {round} جولة بحث — اضغط &quot;ابحث&quot; تاني عشان تجيب أماكن جديدة.
+          </p>
+        )}
 
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-sm text-[#1D1D1F]">
@@ -279,8 +342,8 @@ export default function DiscoverPanel({ defaultArea, onAdded }: DiscoverPanelPro
           </div>
 
           <ul className="space-y-2">
-            {candidates.map((c, i) => {
-              const key = candidateKey(c, i);
+            {candidates.map((c) => {
+              const key = candidateKey(c);
               const checked = selected.has(key);
               return (
                 <li

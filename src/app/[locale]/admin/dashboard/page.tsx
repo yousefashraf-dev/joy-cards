@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, LogOut, Home, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon } from "lucide-react";
+import { Lock, LogOut, Home, Plus, Shield, ShoppingBag, Store, NotebookText, Upload, Gift, Share2, Check, ClipboardList, Image as ImageIcon, Megaphone } from "lucide-react";
 import CafeForm from "@/components/admin/CafeForm";
 import CafeTable from "@/components/admin/CafeTable";
 import ProductForm from "@/components/admin/ProductForm";
@@ -17,6 +17,7 @@ import OrdersTable from "@/components/admin/OrdersTable";
 import CsvImport from "@/components/admin/CsvImport";
 import HeroSliderManagement from "@/components/admin/HeroSliderManagement";
 import PageOrdersTable from "@/components/admin/PageOrdersTable";
+import OutreachPanel from "@/components/admin/outreach/OutreachPanel";
 import type { Cafe } from "@/lib/cafe-schema";
 import type { Product } from "@/lib/product-schema";
 import type { MenuDocument } from "@/lib/menu-schema";
@@ -28,7 +29,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
-  const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders" | "hero" | "page-orders">("cafes");
+  const [activeTab, setActiveTab] = useState<"cafes" | "products" | "menus" | "import-csv" | "surprises" | "orders" | "hero" | "page-orders" | "outreach">("cafes");
 
   useEffect(() => {
     let active = true;
@@ -278,7 +279,7 @@ export default function AdminDashboardPage() {
                 </button>
               </>
             )}
-            {activeTab !== "orders" && activeTab !== "hero" && activeTab !== "page-orders" && (
+            {activeTab !== "orders" && activeTab !== "hero" && activeTab !== "page-orders" && activeTab !== "outreach" && (
               <button
                 onClick={() => {
                   setEditingCafe(null);
@@ -401,6 +402,17 @@ export default function AdminDashboardPage() {
             <Share2 className="w-4 h-4" />
             {t("pageOrdersTab")}
           </button>
+          <button
+            onClick={() => setActiveTab("outreach")}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              activeTab === "outreach"
+                ? "bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-[0_6px_18px_rgba(0,0,0,0.12)]"
+                : "bg-white text-[#6E6E73] border border-[#E5E5EA] hover:border-[#D2D2D7] hover:text-[#1D1D1F]"
+            }`}
+          >
+            <Megaphone className="w-4 h-4" />
+            Outreach
+          </button>
         </div>
 
         {/* Form Modal */}
@@ -484,6 +496,8 @@ export default function AdminDashboardPage() {
           <HeroSliderManagement />
         ) : activeTab === "page-orders" ? (
           <PageOrdersTable />
+        ) : activeTab === "outreach" ? (
+          <OutreachPanel />
         ) : (
           <div className="grid lg:grid-cols-2 gap-6">
             <div>

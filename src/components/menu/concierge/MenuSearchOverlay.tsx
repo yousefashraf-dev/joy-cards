@@ -211,6 +211,7 @@ export default function MenuSearchOverlay({
                     >
                       <FoodThumb
                         visual={getDishVisual(dish)}
+                        image={dish.image}
                         className="h-12 w-12 sm:h-14 sm:w-14"
                         size="sm"
                       />

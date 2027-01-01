@@ -36,7 +36,7 @@ interface ChatMessage {
   content: string;
 }
 
-async function chatText(
+export async function chatText(
   messages: ChatMessage[],
   opts: { temperature?: number; maxTokens?: number } = {}
 ): Promise<{ text: string; model: string }> {

@@ -18,6 +18,7 @@ import CsvImport from "@/components/admin/CsvImport";
 import HeroSliderManagement from "@/components/admin/HeroSliderManagement";
 import PageOrdersTable from "@/components/admin/PageOrdersTable";
 import OutreachPanel from "@/components/admin/outreach/OutreachPanel";
+import MenuImageJobsHost from "@/components/admin/MenuImageJobsHost";
 import type { Cafe } from "@/lib/cafe-schema";
 import type { Product } from "@/lib/product-schema";
 import type { MenuDocument } from "@/lib/menu-schema";
@@ -517,6 +518,9 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Automatic AI menu image generation queue (persists across tabs) */}
+      <MenuImageJobsHost onMenusChanged={() => setRefreshKey((k) => k + 1)} />
     </div>
   );
 }

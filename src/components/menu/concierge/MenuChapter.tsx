@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Pencil, Trash2, Plus, Check, X } from "lucide-react";
 import type { MenuCategory } from "@/lib/cafe-schema";
 import type { ConciergeGroup, Dish } from "@/lib/concierge-menu";
@@ -43,6 +44,7 @@ function DishCard({
         : null
     : null;
   const visual = getDishVisual(dish);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   return (
     <div
@@ -57,10 +59,19 @@ function DishCard({
       }}
     >
       <div className="flex items-center gap-3 p-2.5 sm:p-3">
-        <FoodThumb
-          visual={visual}
-          className="h-[68px] w-[68px] sm:h-[78px] sm:w-[78px]"
-        />
+        <button
+          type="button"
+          onClick={() => dish.image && setZoomOpen(true)}
+          className={dish.image ? "shrink-0 cursor-zoom-in" : "shrink-0 cursor-default"}
+          aria-label={dish.image ? `تكبير صورة ${dish.name}` : undefined}
+          tabIndex={dish.image ? 0 : -1}
+        >
+          <FoodThumb
+            visual={visual}
+            image={dish.image}
+            className="h-[68px] w-[68px] sm:h-[78px] sm:w-[78px]"
+          />
+        </button>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -189,6 +200,60 @@ function DishCard({
           </div>
         )}
       </div>
+
+      {zoomOpen && dish.image && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setZoomOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={dish.name}
+        >
+          <div
+            className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative aspect-square w-full bg-[#F7F1E7]">
+              <Image
+                src={dish.image}
+                alt={dish.name}
+                fill
+                sizes="(max-width: 640px) 92vw, 420px"
+                className="object-cover"
+              />
+            </div>
+            <div className="flex items-start justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p
+                  dir="auto"
+                  className="text-base font-bold"
+                  style={{ color: PALETTE.ink, fontFamily: nameFont }}
+                >
+                  {dish.name}
+                </p>
+                {dish.description && (
+                  <p
+                    dir="auto"
+                    className="mt-1 text-xs leading-relaxed"
+                    style={{ color: PALETTE.muted, fontFamily: descFont }}
+                  >
+                    {dish.description}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setZoomOpen(false)}
+                aria-label="إغلاق"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border"
+                style={{ borderColor: PALETTE.border, color: PALETTE.muted }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

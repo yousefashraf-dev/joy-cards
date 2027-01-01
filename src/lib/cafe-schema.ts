@@ -26,6 +26,8 @@ export interface WorkingHour {
   closed?: boolean;
 }
 
+export type MenuItemImageStatus = "pending" | "done" | "failed" | "skipped";
+
 export interface MenuItem {
   name: string;
   price: string;
@@ -34,6 +36,12 @@ export interface MenuItem {
   description?: string;
   prices?: { label: string; price: string }[];
   sizes?: { label: string; price: string }[];
+  /** Generated or uploaded dish photo URL (Cloudinary). */
+  image?: string;
+  /** Prompt used to generate the dish photo (kept so it can be regenerated). */
+  imagePrompt?: string;
+  imageStatus?: MenuItemImageStatus;
+  imageUpdatedAt?: number;
 }
 
 export interface CafeLocation {

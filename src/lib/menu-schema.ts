@@ -15,6 +15,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import type { CafeTheme } from "./cafe-themes";
 import type { MenuItem, MenuCategory } from "./cafe-schema";
 import { normalizeCategories } from "./cafe-schema";
+import { normalizeMenuItems } from "./menu-items";
 
 export interface MenuDocument {
   id?: string;
@@ -72,15 +73,7 @@ export async function getAllMenus(): Promise<MenuDocument[]> {
       slug: data.slug,
       logo: data.logo,
       categories: normalizeCategories(data.categories),
-      items: (data.items || []).map((i: Record<string, unknown>) => ({
-        name: i.name as string,
-        price: i.price as string,
-        category: i.category as string,
-        size: i.size as string | undefined,
-        description: i.description as string | undefined,
-        prices: (i.prices as { label: string; price: string }[] | undefined) || [],
-        sizes: (i.sizes as { label: string; price: string }[] | undefined) || (i.prices as { label: string; price: string }[] | undefined) || [],
-      })),
+      items: normalizeMenuItems(data.items),
       theme: data.theme || "cafe",
       createdAt: data.createdAt?.toMillis() || Date.now(),
     } as MenuDocument;
@@ -100,15 +93,7 @@ export async function getMenuBySlug(slug: string): Promise<MenuDocument | null> 
     slug: data.slug,
     logo: data.logo,
     categories: normalizeCategories(data.categories),
-    items: (data.items || []).map((i: Record<string, unknown>) => ({
-      name: i.name as string,
-      price: i.price as string,
-      category: i.category as string,
-      size: i.size as string | undefined,
-      description: i.description as string | undefined,
-      prices: (i.prices as { label: string; price: string }[] | undefined) || [],
-      sizes: (i.sizes as { label: string; price: string }[] | undefined) || (i.prices as { label: string; price: string }[] | undefined) || [],
-    })),
+    items: normalizeMenuItems(data.items),
     theme: data.theme || "cafe",
     createdAt: data.createdAt?.toMillis() || Date.now(),
   } as MenuDocument;

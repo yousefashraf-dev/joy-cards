@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase";
 import { normalizeCategories } from "@/lib/category-icons";
+import { normalizeMenuItems } from "@/lib/menu-items";
 import { isAdminRequest } from "@/lib/admin-auth";
 
 export async function POST(req: NextRequest) {
@@ -45,15 +46,7 @@ export async function GET(req: NextRequest) {
         slug: data.slug,
         logo: data.logo,
         categories: normalizeCategories(data.categories),
-        items: (data.items || []).map((i: Record<string, unknown>) => ({
-          name: i.name as string,
-          price: i.price as string,
-          category: i.category as string,
-          size: i.size as string | undefined,
-          description: i.description as string | undefined,
-          prices: (i.prices as { label: string; price: string }[] | undefined) || [],
-          sizes: (i.sizes as { label: string; price: string }[] | undefined) || (i.prices as { label: string; price: string }[] | undefined) || [],
-        })),
+        items: normalizeMenuItems(data.items),
         theme: data.theme || "cafe",
         hasAdminPin: !!(data.adminPin && String(data.adminPin).trim()),
         createdAt: data.createdAt?.toMillis() || Date.now(),
@@ -77,15 +70,7 @@ export async function GET(req: NextRequest) {
         slug: data.slug,
         logo: data.logo,
         categories: normalizeCategories(data.categories),
-        items: (data.items || []).map((i: Record<string, unknown>) => ({
-          name: i.name as string,
-          price: i.price as string,
-          category: i.category as string,
-          size: i.size as string | undefined,
-          description: i.description as string | undefined,
-          prices: (i.prices as { label: string; price: string }[] | undefined) || [],
-          sizes: (i.sizes as { label: string; price: string }[] | undefined) || (i.prices as { label: string; price: string }[] | undefined) || [],
-        })),
+        items: normalizeMenuItems(data.items),
         theme: data.theme || "cafe",
         adminPin: data.adminPin || null,
         createdAt: data.createdAt?.toMillis() || Date.now(),

@@ -21,6 +21,7 @@ export interface Dish {
   description: string;
   variants: DishVariant[];
   badge: "spicy" | "bestseller" | null;
+  image?: string;
 }
 
 export interface DishEntry {
@@ -204,6 +205,9 @@ export function buildDishesByCategory(items: MenuItem[]): Record<string, Dish[]>
       if (!existing.description && description) {
         existing.description = description;
       }
+      if (!existing.image && item.image) {
+        existing.image = item.image;
+      }
     } else {
       dishes.set(key, {
         key,
@@ -212,6 +216,7 @@ export function buildDishesByCategory(items: MenuItem[]): Record<string, Dish[]>
         description,
         variants: [{ item, index, label }],
         badge: getDishBadge(name, description),
+        image: item.image,
       });
     }
   });

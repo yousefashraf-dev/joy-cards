@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { Copy, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import type { MenuDocument } from "@/lib/menu-schema";
 import { BASE_URL } from "@/lib/constants";
+import { getMenuImageStats } from "@/lib/menu-image-job";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface MenuTableProps {
@@ -89,7 +90,30 @@ export default function MenuTable({ menus, onEdit, onRefresh }: MenuTableProps) 
                   {menu.categories?.length || 0}
                 </td>
                 <td className="px-4 py-3 text-slate-muted">
-                  {menu.items?.length || 0}
+                  <div>{menu.items?.length || 0}</div>
+                  {(() => {
+                    const stats = getMenuImageStats(menu.items);
+                    if (stats.withImage === 0 && stats.pending === 0 && stats.failed === 0) return null;
+                    if (stats.pending > 0) {
+                      return (
+                        <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                          ⏳ صور: {stats.withImage}/{stats.total} — {stats.pending} هتكمل تلقائياً
+                        </div>
+                      );
+                    }
+                    if (stats.failed > 0) {
+                      return (
+                        <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-red-400/10 px-2 py-0.5 text-[10px] font-medium text-red-300">
+                          ⚠️ صور: {stats.withImage}/{stats.total} — {stats.failed} فشلت
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-neon-green/10 px-2 py-0.5 text-[10px] font-medium text-neon-green">
+                        🖼️ صور: {stats.withImage}/{stats.total}
+                      </div>
+                    );
+                  })()}
                 </td>
                 <td className="px-4 py-3 text-slate-muted">
                   {formatDate(menu.createdAt)}

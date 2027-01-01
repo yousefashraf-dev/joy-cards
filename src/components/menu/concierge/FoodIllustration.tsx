@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import Image from "next/image";
 import type { Dish } from "@/lib/concierge-menu";
 
 /* ------------------------------------------------------------------ */
@@ -2019,15 +2020,19 @@ export function FoodArt({
 
 export function FoodThumb({
   visual,
+  image,
   className = "",
   size = "md",
 }: {
   visual: FoodVisual;
+  image?: string;
   className?: string;
   size?: "sm" | "md" | "lg" | "xl";
 }) {
+  const [imageFailed, setImageFailed] = useState(false);
   const radius =
     size === "sm" ? "rounded-xl" : size === "lg" ? "rounded-2xl" : "rounded-2xl";
+  const showImage = !!image && !imageFailed;
   return (
     <div
       className={`relative shrink-0 overflow-hidden border ${radius} ${className}`}
@@ -2037,17 +2042,30 @@ export function FoodThumb({
         boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.6), 0 3px 10px rgba(36,27,20,0.05)",
       }}
     >
-      <span
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(255,255,255,0.9), rgba(250,244,233,0.65) 70%, rgba(245,236,222,0.85))",
-        }}
-        aria-hidden="true"
-      />
-      <span className="relative block h-full w-full">
-        <FoodArt visual={visual} />
-      </span>
+      {showImage ? (
+        <Image
+          src={image as string}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 96px, 160px"
+          className="object-cover"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <>
+          <span
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 35%, rgba(255,255,255,0.9), rgba(250,244,233,0.65) 70%, rgba(245,236,222,0.85))",
+            }}
+            aria-hidden="true"
+          />
+          <span className="relative block h-full w-full">
+            <FoodArt visual={visual} />
+          </span>
+        </>
+      )}
     </div>
   );
 }

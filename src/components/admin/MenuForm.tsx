@@ -9,6 +9,7 @@ import type { CafeTheme } from "@/lib/cafe-themes";
 import { CAFE_THEMES } from "@/lib/cafe-themes";
 import { compressImage } from "@/lib/compressImage";
 import { BASE_URL } from "@/lib/constants";
+import { MENU_IMAGES_EVENT, type MenuImageJobDetail } from "@/lib/menu-image-job";
 import { useToast } from "@/components/ui/ToastProvider";
 import MenuBuilder from "./MenuBuilder";
 
@@ -83,28 +84,74 @@ export default function MenuForm({ menu, onSuccess, onCancel }: MenuFormProps) {
         logoUrl = data.url;
       }
 
+      const preparedItems: MenuItem[] = items
+        .filter((i) => i.name.trim())
+        .map((item) => {
+          const next: MenuItem = { ...item };
+          if (next.image) {
+            next.imageStatus = "done";
+            return next;
+          }
+          if (next.imageStatus === "skipped" || next.imageStatus === "failed") {
+            return next;
+          }
+          // New / still-missing items are queued for automatic AI image generation.
+          next.imageStatus = "pending";
+          return next;
+        });
+
       const data = {
         name: name.trim(),
         slug: slug.trim(),
         logo: logoUrl,
         categories,
-        items: items.filter((i) => i.name.trim()),
+        items: preparedItems,
         theme,
         adminPin: adminPin.trim(),
       };
 
+      let menuId = menu?.id || "";
       if (menu?.id) {
-        await fetch(`/api/menus/${menu.id}`, {
+        const res = await fetch(`/api/menus/${menu.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         });
+        if (!res.ok) throw new Error("تعذر حفظ المنيو");
       } else {
-        await fetch("/api/menus", {
+        const res = await fetch("/api/menus", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         });
+        const created = await res.json().catch(() => ({}));
+        if (!res.ok || !created?.id) throw new Error(created?.error || "تعذر حفظ المنيو");
+        menuId = created.id as string;
+      }
+
+      const pendingItems = preparedItems
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => !item.image && item.imageStatus === "pending")
+        .map(({ item, index }) => ({
+          index,
+          name: item.name,
+          description: item.description,
+          category: item.category,
+        }));
+
+      if (menuId && pendingItems.length > 0) {
+        const detail: MenuImageJobDetail = {
+          menuId,
+          menuName: name.trim(),
+          items: pendingItems,
+        };
+        window.dispatchEvent(new CustomEvent(MENU_IMAGES_EVENT, { detail }));
+        showToast(
+          `تم حفظ المنيو — جاري توليد صور ${pendingItems.length} صنف تلقائياً...`,
+          "success"
+        );
+      } else {
+        showToast("تم حفظ المنيو بنجاح!", "success");
       }
 
       onSuccess();
@@ -271,6 +318,9 @@ export default function MenuForm({ menu, onSuccess, onCancel }: MenuFormProps) {
         {/* Menu Builder */}
         <div>
           <label className="block text-sm text-slate-muted mb-1.5">أصناف المنيو</label>
+          <p className="text-[11px] text-slate-muted/50 mb-2 leading-relaxed">
+            🖼️ أي صنف مالوش صورة هيتولّد له شكل تلقائياً بالذكاء الاصطناعي أول ما تحفظ المنيو — ولو الصورة فشلت الصنف هيفضل بالرسمة العادية.
+          </p>
           <MenuBuilder
             categories={categories}
             items={items}

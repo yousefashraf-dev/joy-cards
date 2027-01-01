@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import Image from "next/image";
+import { Plus, Trash2, ChevronDown, ChevronUp, Image as ImageIcon, Sparkles } from "lucide-react";
 import type { MenuItem, MenuCategory } from "@/lib/cafe-schema";
 
 const CATEGORY_ICONS = [
@@ -53,11 +54,13 @@ export default function MenuBuilder({
     onItemsChange([...items, { name: "", price: "", description: "", category }]);
   };
 
-  const updateItem = (index: number, field: "name" | "price" | "size" | "description", value: string) => {
-    const updated = items.map((item, i) =>
-      i === index ? { ...item, [field]: value } : item
-    );
+  const updateItemFields = (index: number, patch: Partial<MenuItem>) => {
+    const updated = items.map((item, i) => (i === index ? { ...item, ...patch } : item));
     onItemsChange(updated);
+  };
+
+  const updateItem = (index: number, field: "name" | "price" | "size" | "description", value: string) => {
+    updateItemFields(index, { [field]: value });
   };
 
   const updateItemSize = (index: number, sizeIndex: number, field: "label" | "price", value: string) => {
@@ -283,6 +286,67 @@ export default function MenuBuilder({
                         className={`${inputClass} text-xs opacity-70`}
                         placeholder="وصف اختياري — مثلاً: دجاج مشوي مع صوص الباربكيو"
                       />
+
+                      {/* AI dish image */}
+                      <div className="flex items-center gap-2 pt-0.5">
+                        {item.image ? (
+                          <Image
+                            src={item.image}
+                            alt={item.name || "dish"}
+                            width={64}
+                            height={64}
+                            className="h-16 w-16 shrink-0 rounded-lg border border-white/10 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-white/15 bg-dark-card/40 text-slate-muted/40">
+                            <ImageIcon className="h-5 w-5" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1 text-[11px] leading-relaxed text-slate-muted/60">
+                          {item.image ? (
+                            <span className="inline-flex items-center gap-1 text-neon-green/80">
+                              <Sparkles className="h-3 w-3" /> صورة الصنف جاهزة
+                            </span>
+                          ) : item.imageStatus === "pending" ? (
+                            <span>⏳ هتتولد تلقائياً أول ما تحفظ المنيو</span>
+                          ) : item.imageStatus === "failed" ? (
+                            <span className="text-amber-400/80">
+                              ⚠️ فشل توليد الصورة — هتظهر بالرسمة العادية
+                            </span>
+                          ) : item.imageStatus === "skipped" ? (
+                            <span>بدون صورة — هتظهر بالرسمة العادية</span>
+                          ) : (
+                            <span>📸 هيتولّد له صورة تلقائياً عند الحفظ</span>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {item.image && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateItemFields(globalIdx, {
+                                  image: undefined,
+                                  imageStatus: "skipped",
+                                })
+                              }
+                              className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-muted hover:border-red-400/40 hover:text-red-400 transition-colors"
+                            >
+                              حذف الصورة
+                            </button>
+                          )}
+                          {!item.image && item.imageStatus === "failed" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateItemFields(globalIdx, { imageStatus: "pending" })
+                              }
+                              className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-muted hover:border-neon-green/40 hover:text-neon-green transition-colors"
+                            >
+                              إعادة المحاولة
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   ))}
                 <button

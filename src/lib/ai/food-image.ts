@@ -5,7 +5,6 @@ import {
   buildFallbackFoodPrompt,
   cleanImagePrompt,
   FOOD_STYLE_SUFFIX,
-  matchFoodTerms,
   type FoodPromptItem,
 } from "./food-prompt";
 
@@ -136,11 +135,9 @@ function extractPromptSubject(prompt: string): string {
 export async function generatePromptsForItems(items: FoodPromptItem[]): Promise<string[]> {
   if (items.length === 0) return [];
   const fallback = items.map((item) => buildFallbackFoodPrompt(item));
-  const known = items.map((item) => matchFoodTerms(item).length > 0);
 
-  // If every item is a known dish, the rich deterministic descriptions are
-  // already excellent — skip the slow text LLM entirely.
-  if (known.every(Boolean) || Date.now() < promptLlmCooldownUntil) {
+  // While the text LLM is in cooldown use the rich deterministic fallback.
+  if (Date.now() < promptLlmCooldownUntil) {
     return fallback;
   }
 
@@ -173,8 +170,6 @@ export async function generatePromptsForItems(items: FoodPromptItem[]): Promise<
     const parsed = extractPrompts(text, items.length);
     if (parsed) {
       return parsed.map((rawDescription, i) => {
-        // Prefer our detailed deterministic description for known dishes.
-        if (known[i]) return fallback[i];
         const subject = extractPromptSubject(rawDescription);
         if (
           !subject ||
@@ -183,9 +178,8 @@ export async function generatePromptsForItems(items: FoodPromptItem[]): Promise<
         ) {
           return fallback[i];
         }
-        const original = items[i].name.trim();
         return cleanImagePrompt(
-          `Professional food photography of ${subject}${original ? ` (${original})` : ""}, freshly prepared and beautifully plated, ${FOOD_STYLE_SUFFIX}`
+          `Professional food photography of ${subject}, freshly prepared and beautifully plated, ${FOOD_STYLE_SUFFIX}`
         );
       });
     }

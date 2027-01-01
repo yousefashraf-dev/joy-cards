@@ -8,6 +8,8 @@ export interface MenuImageJobItem {
   name: string;
   description?: string;
   category?: string;
+  /** Pre-computed English image prompt (skips prompt generation when present). */
+  prompt?: string;
 }
 
 export interface MenuImageJobDetail {

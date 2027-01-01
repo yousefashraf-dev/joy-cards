@@ -3,8 +3,8 @@ import { requestText } from "@/lib/outreach/http";
 import { chatText } from "@/lib/outreach/llm";
 import {
   buildFallbackFoodPrompt,
+  buildFoodImagePrompt,
   cleanImagePrompt,
-  FOOD_STYLE_SUFFIX,
   type FoodPromptItem,
 } from "./food-prompt";
 
@@ -58,13 +58,18 @@ function looksLikeQuotaError(status: number, text: string): boolean {
 /* Prompt generation (LLM with deterministic fallback)                 */
 /* ------------------------------------------------------------------ */
 
-const PROMPT_SYSTEM = `You are a professional food photographer helping generate images for an Egyptian restaurant menu.
+const PROMPT_SYSTEM = `You translate Egyptian restaurant menu items (Arabic name, optional description, category) into concise English descriptions of ONLY the visible fillings/toppings/ingredients (max 18 words).
 
-For every menu item you receive (Arabic name + optional Arabic description), write ONE short, vivid English description of how that exact dish looks (max 25 words): main ingredients, cooking style, plating.
 Rules:
-- Translate and describe the real Egyptian dish accurately; never invent unrelated food.
-- Plain English only, no Arabic, no quotes, no explanations.
-- Return ONLY valid JSON: {"descriptions": ["description 1", "description 2", ...]} with the same number of items in the same order.`;
+- Describe the real food inside or on top of the item, accurate to its Arabic name and description. Never invent unrelated food.
+- Do NOT describe serving dishes or presentation. NEVER use words like: plate, platter, bowl, cup, glass, box, paper, wrapped, cone, crepe, sandwich, burger, bun, wrap, roll, waffle, pizza. Presentation is added separately.
+- Examples:
+  * name "تركي دومينوز", description "3 قطع كرسبي + 1 قطعة تركي وش جبنة" -> "crispy spicy chicken strips, smoked turkey and melted cheese"
+  * name "برجر جبنة" -> "grilled beef patty with melted cheese, lettuce, tomato and pickles"
+  * name "كريب بطاطس" -> "golden crispy french fries"
+  * name "وافل شوكليت" -> "golden waffle with melted chocolate sauce"
+  * name "بانيه فارم", description "قطع بانيه - بطاطس - رانش - خضروات" -> "crispy breaded chicken cutlet, french fries, ranch sauce and fresh vegetables"
+- Return ONLY valid JSON in this exact shape: {"fillings": ["...", "..."]} with the same number of items and the same order as the input.`;
 
 function extractPrompts(text: string, expected: number): string[] | null {
   let cleaned = (text || "").trim();
@@ -98,7 +103,7 @@ function extractPrompts(text: string, expected: number): string[] | null {
     let list: unknown = candidate;
     if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
       const record = candidate as Record<string, unknown>;
-      list = record.descriptions ?? record.prompts ?? record.prompt ?? record.items ?? null;
+      list = record.fillings ?? record.descriptions ?? record.prompts ?? record.prompt ?? record.items ?? null;
     }
     if (!Array.isArray(list) || list.length !== expected) continue;
     const prompts = list.map((p) => (typeof p === "string" ? cleanImagePrompt(p) : ""));
@@ -107,29 +112,14 @@ function extractPrompts(text: string, expected: number): string[] | null {
   return null;
 }
 
-/** Extracts the dish description part from an LLM prompt, removing our style boilerplate. */
-function extractPromptSubject(prompt: string): string {
-  let core = prompt;
-  const styleMarkers = [
-    "professional commercial food photography",
-    "professional food photography",
-    "commercial food photography",
-    "food photography,",
-  ];
-  const lower = core.toLowerCase();
-  for (const marker of styleMarkers) {
-    const idx = lower.indexOf(marker);
-    if (idx > 0) {
-      core = core.slice(0, idx);
-      break;
-    }
-  }
-  core = core
-    .replace(/^(?:a\s+)?(?:professional\s+)?(?:food\s+)?photography\s+of\s+/i, "")
-    .replace(/^["'`]+|["'`]+$/g, "")
-    .replace(/[,.\s]+$/g, "")
-    .trim();
-  return core;
+function extractFillingText(raw: string): string | undefined {
+  let value = (raw || "").replace(/\s+/g, " ").trim();
+  value = value.replace(/^(?:fillings?|toppings?|ingredients?)\s*[:\-]\s*/i, "").trim();
+  if (!value) return undefined;
+  if (/[\u0600-\u06FF]/.test(value)) return undefined;
+  if (value.split(/\s+/).length < 2) return undefined;
+  if (value.length > 220) value = value.slice(0, 217).trimEnd() + "...";
+  return value;
 }
 
 export async function generatePromptsForItems(items: FoodPromptItem[]): Promise<string[]> {
@@ -146,7 +136,6 @@ export async function generatePromptsForItems(items: FoodPromptItem[]): Promise<
       index: i + 1,
       name: item.name,
       description: item.description || "",
-      category: item.category || "",
     }));
     const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
       Promise.race([
@@ -160,28 +149,18 @@ export async function generatePromptsForItems(items: FoodPromptItem[]): Promise<
           { role: "system", content: PROMPT_SYSTEM },
           {
             role: "user",
-            content: `Describe these menu items in English for a food photo:\n${JSON.stringify(userPayload, null, 2)}`,
+            content: `List the visible fillings/toppings in English for these menu items:\n${JSON.stringify(userPayload, null, 2)}`,
           },
         ],
-        { temperature: 0.3, maxTokens: 2400 }
+        { temperature: 0.2, maxTokens: 2400 }
       ),
-      20000
+      22000
     );
     const parsed = extractPrompts(text, items.length);
     if (parsed) {
-      return parsed.map((rawDescription, i) => {
-        const subject = extractPromptSubject(rawDescription);
-        if (
-          !subject ||
-          /[\u0600-\u06FF]/.test(subject) ||
-          subject.split(/\s+/).length < 2
-        ) {
-          return fallback[i];
-        }
-        return cleanImagePrompt(
-          `Professional food photography of ${subject}, freshly prepared and beautifully plated, ${FOOD_STYLE_SUFFIX}`
-        );
-      });
+      return parsed.map((rawFilling, i) =>
+        buildFoodImagePrompt(items[i], extractFillingText(rawFilling))
+      );
     }
     promptLlmCooldownUntil = Date.now() + 3 * 60 * 1000;
   } catch (error) {

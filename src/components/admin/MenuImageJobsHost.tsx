@@ -406,11 +406,18 @@ export default function MenuImageJobsHost({ onMenusChanged }: MenuImageJobsHostP
           const pending: MenuImageJobItem[] = [];
           items.forEach((item, index) => {
             if (!item.image && item.imageStatus === "pending") {
+              const savedPrompt =
+                item.imagePrompt &&
+                item.imagePrompt.length > 30 &&
+                !/[\u0600-\u06FF]/.test(item.imagePrompt)
+                  ? item.imagePrompt
+                  : undefined;
               pending.push({
                 index,
                 name: item.name,
                 description: item.description,
                 category: item.category,
+                prompt: savedPrompt,
               });
             }
           });

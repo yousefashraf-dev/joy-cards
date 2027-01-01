@@ -319,22 +319,37 @@ export default function MenuBuilder({
                             <span>📸 هيتولّد له صورة تلقائياً عند الحفظ</span>
                           )}
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                           {item.image && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateItemFields(globalIdx, {
-                                  image: undefined,
-                                  imageStatus: "skipped",
-                                })
-                              }
-                              className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-muted hover:border-red-400/40 hover:text-red-400 transition-colors"
-                            >
-                              حذف الصورة
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateItemFields(globalIdx, {
+                                    image: undefined,
+                                    imagePrompt: undefined,
+                                    imageStatus: "pending",
+                                  })
+                                }
+                                className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-muted hover:border-neon-green/40 hover:text-neon-green transition-colors"
+                              >
+                                إعادة توليد
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateItemFields(globalIdx, {
+                                    image: undefined,
+                                    imageStatus: "skipped",
+                                  })
+                                }
+                                className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-muted hover:border-red-400/40 hover:text-red-400 transition-colors"
+                              >
+                                حذف الصورة
+                              </button>
+                            </>
                           )}
-                          {!item.image && item.imageStatus === "failed" && (
+                          {!item.image && (item.imageStatus === "failed" || item.imageStatus === "skipped") && (
                             <button
                               type="button"
                               onClick={() =>
@@ -342,7 +357,7 @@ export default function MenuBuilder({
                               }
                               className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-muted hover:border-neon-green/40 hover:text-neon-green transition-colors"
                             >
-                              إعادة المحاولة
+                              {item.imageStatus === "failed" ? "إعادة المحاولة" : "توليد صورة"}
                             </button>
                           )}
                         </div>

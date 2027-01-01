@@ -137,6 +137,7 @@ export default function MenuForm({ menu, onSuccess, onCancel }: MenuFormProps) {
           name: item.name,
           description: item.description,
           category: item.category,
+          prompt: item.imagePrompt,
         }));
 
       if (menuId && pendingItems.length > 0) {

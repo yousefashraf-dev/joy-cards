@@ -69,6 +69,9 @@ Rules:
   * name "كريب بطاطس" -> "golden crispy french fries"
   * name "وافل شوكليت" -> "golden waffle with melted chocolate sauce"
   * name "بانيه فارم", description "قطع بانيه - بطاطس - رانش - خضروات" -> "crispy breaded chicken cutlet, french fries, ranch sauce and fresh vegetables"
+  * name "كاليفورنيا رول", description "كابوريا وأفوكادو وخيار" -> "crab, avocado and cucumber"
+  * name "عصير مانجو", description "مانجو طازج مع ثلج" -> "fresh mango juice with ice"
+  * name "آيس لاتيه" -> "creamy iced latte coffee"
 - Return ONLY valid JSON in this exact shape: {"fillings": ["...", "..."]} with the same number of items and the same order as the input.`;
 
 function extractPrompts(text: string, expected: number): string[] | null {

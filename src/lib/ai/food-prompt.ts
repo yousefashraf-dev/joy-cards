@@ -31,6 +31,23 @@ type FormKind =
   | "sauce"
   | "bowl"
   | "dessert"
+  | "sushiRoll"
+  | "sushiNigiri"
+  | "sushiSashimi"
+  | "sushiTemaki"
+  | "sushiBowl"
+  | "sushiPlatter"
+  | "juice"
+  | "smoothie"
+  | "milkshake"
+  | "mojito"
+  | "soda"
+  | "water"
+  | "teaDrink"
+  | "coffeeHot"
+  | "coffeeIced"
+  | "hotDrink"
+  | "icedDrink"
   | "drink"
   | "grilled"
   | "pasta"
@@ -174,23 +191,79 @@ const FOOD_TERMS: FoodTerm[] = [
   { keywords: ["شكشوكة", "شكشوكه"], en: "shakshuka eggs in tomato sauce" },
   { keywords: ["حلومي"], en: "grilled halloumi cheese" },
 
-  // Drinks
-  { keywords: ["قهوة", "قهوه", "كوفي"], en: "freshly brewed coffee" },
-  { keywords: ["لاتيه"], en: "creamy latte" },
-  { keywords: ["كابتشينو"], en: "frothy cappuccino" },
-  { keywords: ["اسبرسو", "إسبريسو"], en: "rich espresso" },
-  { keywords: ["شاي"], en: "hot tea" },
-  { keywords: ["عصير"], en: "fresh fruit juice" },
-  { keywords: ["مانجا", "مانجو"], en: "fresh mango" },
-  { keywords: ["برتقال"], en: "fresh orange" },
-  { keywords: ["ليمون"], en: "lemon with mint" },
-  { keywords: ["نعناع"], en: "fresh mint" },
-  { keywords: ["فراولة", "فراوله"], en: "fresh strawberries" },
-  { keywords: ["موز"], en: "banana" },
-  { keywords: ["مياه", "مياة", "ماء"], en: "chilled mineral water" },
-  { keywords: ["مشروب", "غازي", "بيبسي", "كولا"], en: "chilled soft drink" },
-  { keywords: ["ميلك", "شيك", "ميلكشيك"], en: "creamy milkshake" },
-  { keywords: ["سموذي", "سموثي"], en: "fruit smoothie" },
+  // Drinks & flavors
+  { keywords: ["قهوة", "قهوه", "كوفي", "coffee"], en: "freshly brewed coffee" },
+  { keywords: ["لاتيه", "latte"], en: "creamy latte" },
+  { keywords: ["كابتشينو", "cappuccino"], en: "frothy cappuccino" },
+  { keywords: ["اسبرسو", "إسبريسو", "espresso"], en: "rich espresso" },
+  { keywords: ["موكا", "mocha"], en: "chocolate mocha coffee" },
+  { keywords: ["فرابيه", "frappe"], en: "iced blended frappe coffee" },
+  { keywords: ["نسكافيه"], en: "instant coffee" },
+  { keywords: ["شاي", "tea"], en: "hot tea" },
+  { keywords: ["شاي اخضر", "green tea"], en: "green tea" },
+  { keywords: ["كركديه", "كركدية"], en: "iced hibiscus karkadeh drink" },
+  { keywords: ["عرقسوس"], en: "liquorice drink" },
+  { keywords: ["تمر هندي"], en: "tamarind drink" },
+  { keywords: ["سوبيا"], en: "creamy sobia drink" },
+  { keywords: ["ينسون"], en: "anise tea" },
+  { keywords: ["قرفه", "قرفة"], en: "cinnamon drink" },
+  { keywords: ["عصير", "juice"], en: "fresh fruit juice" },
+  { keywords: ["مانجا", "مانجو", "mango"], en: "fresh mango" },
+  { keywords: ["برتقال", "orange"], en: "fresh orange" },
+  { keywords: ["ليمون", "lemon"], en: "lemon with mint" },
+  { keywords: ["ليموناضه", "lemonade"], en: "fresh lemonade" },
+  { keywords: ["نعناع", "mint"], en: "fresh mint" },
+  { keywords: ["فراولة", "فراوله", "strawberry"], en: "fresh strawberries" },
+  { keywords: ["موز", "banana"], en: "banana" },
+  { keywords: ["كيوي", "kiwi"], en: "fresh kiwi" },
+  { keywords: ["اناناس", "أناناس", "pineapple"], en: "fresh pineapple" },
+  { keywords: ["تفاح", "apple"], en: "fresh apple" },
+  { keywords: ["بطيخ", "watermelon"], en: "fresh watermelon" },
+  { keywords: ["افوكادو", "أفوكادو", "avocado"], en: "creamy avocado" },
+  { keywords: ["توت", "berry", "berries"], en: "mixed berries" },
+  { keywords: ["رمان", "pomegranate"], en: "fresh pomegranate" },
+  { keywords: ["جوافه", "جوافة", "guava"], en: "fresh guava" },
+  { keywords: ["خوخ", "peach"], en: "fresh peach" },
+  { keywords: ["مشمش", "apricot"], en: "fresh apricot" },
+  { keywords: ["قشطه", "قشطة"], en: "rich cream" },
+  { keywords: ["حليب", "milk"], en: "fresh milk" },
+  { keywords: ["زبادي", "yogurt"], en: "creamy yogurt" },
+  { keywords: ["شوكولاتة", "شوكولاته", "chocolate"], en: "rich chocolate" },
+  { keywords: ["فانيليا", "vanilla"], en: "vanilla" },
+  { keywords: ["كراميل", "caramel"], en: "caramel" },
+  { keywords: ["بندق", "hazelnut"], en: "hazelnut" },
+  { keywords: ["مياه", "مياة", "ماء", "water"], en: "chilled mineral water" },
+  { keywords: ["مشروب", "غازي", "بيبسي", "كولا", "cola", "soda", "sprite", "سبرايت", "فانتا", "fanta"], en: "chilled soft drink" },
+  { keywords: ["ميلك", "شيك", "ميلكشيك", "milkshake"], en: "creamy milkshake" },
+  { keywords: ["سموذي", "سموثي", "smoothie"], en: "fruit smoothie" },
+  { keywords: ["موهيتو", "mojito"], en: "fresh mojito with mint and lime" },
+  { keywords: ["كوكتيل", "cocktail"], en: "mixed fruit cocktail" },
+  { keywords: ["ثلج", "ice"], en: "ice cubes" },
+
+  // Sushi & Japanese ingredients
+  { keywords: ["سلمون", "salmon"], en: "fresh salmon" },
+  { keywords: ["تونة", "تونه", "tuna"], en: "fresh tuna" },
+  { keywords: ["كابوريا", "كراب", "crab"], en: "crab meat" },
+  { keywords: ["جمبري", "روبيان", "shrimp", "ebi"], en: "cooked shrimp" },
+  { keywords: ["كريمي", "cream cheese"], en: "cream cheese" },
+  { keywords: ["انقليس", "أنقليس", "eel"], en: "grilled eel" },
+  { keywords: ["تمبورا", "tempura"], en: "crispy tempura" },
+  { keywords: ["سبايسي", "حار", "spicy"], en: "spicy mayo" },
+  { keywords: ["سمسم", "sesame"], en: "toasted sesame seeds" },
+  { keywords: ["نوري", "nori", " seaweed"], en: "toasted nori seaweed" },
+  { keywords: ["كاليفورنيا", "california"], en: "crab, avocado and cucumber" },
+  { keywords: ["فيلادلفيا", "philadelphia"], en: "salmon, cream cheese and cucumber" },
+  { keywords: ["دراجون", "dragon"], en: "grilled eel, avocado and cucumber" },
+  { keywords: ["رينبو", "rainbow"], en: "assorted fish and avocado" },
+  { keywords: ["بركان", "فولكانو", "volcano"], en: "spicy tuna and crispy tempura" },
+  { keywords: ["تيرياكي", "teriyaki"], en: "teriyaki sauce" },
+  { keywords: ["زنجبيل", "ginger"], en: "pickled ginger" },
+  { keywords: ["واسابي", "wasabi"], en: "wasabi" },
+  { keywords: ["صويا", "soy"], en: "soy sauce" },
+  { keywords: ["ارز ياباني", "sushi rice"], en: "seasoned sushi rice" },
+  { keywords: ["بوكي", "poke"], en: "diced fish, avocado and vegetables" },
+  { keywords: ["مشروم", "mushroom"], en: "sautéed mushrooms" },
+  { keywords: ["فلفل", "pepper"], en: "bell pepper" },
 
   // Carbs & bases
   { keywords: ["ارز", "أرز"], en: "fluffy rice" },
@@ -280,6 +353,22 @@ export function detectFoodForm(item: FoodPromptItem): FormKind {
     return "crepe";
   }
 
+  // Sushi (must be checked before the generic "roll" rule)
+  const sushiSignal = includesAny(both, [
+    "سوشي", "سوشى", "sushi", "ماكي", "ماكى", "مكي", "maki", "نيجيري", "نيجيرى", "nigiri",
+    "ساشيمي", "ساشيمى", "sashimi", "تماكي", "تماكى", "temaki", "بوكي", "بوكى", "poke",
+    "كاليفورنيا رول", "دراجون رول", "فيلادلفيا رول", "california roll", "dragon roll",
+    "philadelphia roll", "rainbow roll",
+  ]);
+  if (sushiSignal) {
+    if (includesAny(both, ["ساشيمي", "ساشيمى", "sashimi"])) return "sushiSashimi";
+    if (includesAny(both, ["نيجيري", "نيجيرى", "nigiri"])) return "sushiNigiri";
+    if (includesAny(both, ["تماكي", "تماكى", "temaki"])) return "sushiTemaki";
+    if (includesAny(both, ["بوكي", "بوكى", "poke", "بول", "bowl"])) return "sushiBowl";
+    if (includesAny(both, ["بلاتر", "platter", "طبق سوشي", "مشكل", "كومبو", "combo"])) return "sushiPlatter";
+    return "sushiRoll";
+  }
+
   // Syrian rolls
   if (includesAny(cat, ["سوري"]) || name.includes("رول")) return "roll";
 
@@ -298,14 +387,46 @@ export function detectFoodForm(item: FoodPromptItem): FormKind {
 
   // Desserts
   if (
-    includesAny(both, ["حلويات", "حلو", "كنافه", "كنافة", "بسبوسه", "قطايف", "تشيز", "براوني", "مهلبيه", "رز بلبن"])
+    includesAny(cat, ["حلويات", "حلو", "dessert", "sweets"]) ||
+    includesAny(both, ["وافل", "بان كيك", "بانكيك", "كنافه", "كنافة", "بسبوسه", "قطايف", "تشيز", "براوني", "مهلبيه", "رز بلبن", "كيك"])
   ) {
     return "dessert";
   }
 
-  // Drinks
-  if (includesAny(both, ["عصير", "مشروب", "قهوه", "قهوة", "كوفي", "لاتيه", "كابتشينو", "اسبرسو", "شاي", "سموذي", "ميلك شيك", "مياه", "مياة"])) {
-    return "drink";
+  // Drinks (category or clear drink names)
+  const drinkCategory = includesAny(cat, [
+    "مشروبات", "مشروب", "عصائر", "عصير", "drinks", "beverages", "juices", "coffee", "قهوة", "قهوه", "hot drinks", "cold drinks",
+  ]);
+  const drinkName = includesAny(both, [
+    "عصير", "juice", "قهوه", "قهوة", "كوفي", "coffee", "لاتيه", "latte", "كابتشينو", "cappuccino",
+    "اسبرسو", "إسبريسو", "espresso", "موكا", "mocha", "فرابيه", "frappe", "نسكافيه",
+    "شاي", "tea", "كركديه", "عرقسوس", "تمر هندي", "سوبيا", "ينسون", "قرفه", "قرفة",
+    "سموذي", "سموثي", "smoothie", "ميلك شيك", "ميلكشيك", "milkshake", "موهيتو", "mojito",
+    "كوكتيل", "cocktail", "ليموناضه", "lemonade", "مياه", "مياة", "ماء", "water",
+    "مشروب غازي", "غازي", "بيبسي", "كولا", "cola", "soda", "sprite", "سبرايت", "فانتا", "fanta", "صودا",
+  ]);
+  if (drinkCategory || drinkName) {
+    if (includesAny(both, ["مياه", "مياة", "water"]) && !includesAny(both, ["عصير", "juice"])) return "water";
+    if (includesAny(both, ["ميلك شيك", "ميلكشيك", "milkshake"])) return "milkshake";
+    if (includesAny(both, ["سموذي", "سموثي", "smoothie"])) return "smoothie";
+    if (includesAny(both, ["موهيتو", "mojito"])) return "mojito";
+    if (includesAny(both, ["مشروب غازي", "غازي", "بيبسي", "كولا", "cola", "soda", "sprite", "سبرايت", "فانتا", "fanta", "صودا"])) return "soda";
+    if (
+      includesAny(both, ["شاي", "tea", "كركديه", "عرقسوس", "تمر هندي", "سوبيا", "ينسون", "قرفه", "قرفة"]) &&
+      !includesAny(both, ["لاتيه", "كابتشينو", "قهوه", "قهوة", "coffee"])
+    ) {
+      return "teaDrink";
+    }
+    if (
+      includesAny(both, [
+        "قهوه", "قهوة", "كوفي", "coffee", "لاتيه", "latte", "كابتشينو", "cappuccino",
+        "اسبرسو", "إسبريسو", "espresso", "موكا", "mocha", "فرابيه", "frappe", "نسكافيه",
+      ])
+    ) {
+      return /ايس|آيس|مثلج|iced|فرابيه|frappe/.test(both) ? "coffeeIced" : "coffeeHot";
+    }
+    if (includesAny(both, ["عصير", "juice"])) return "juice";
+    return /ساخن|hot/.test(both) ? "hotDrink" : "icedDrink";
   }
 
   // Fries packets
@@ -330,6 +451,87 @@ function trimFilling(value: string): string {
     .trim();
 }
 
+const DRINK_FORMS = new Set<FormKind>([
+  "juice",
+  "smoothie",
+  "milkshake",
+  "mojito",
+  "soda",
+  "water",
+  "teaDrink",
+  "coffeeHot",
+  "coffeeIced",
+  "hotDrink",
+  "icedDrink",
+  "drink",
+]);
+
+const DRINK_IGNORE_WORDS: Partial<Record<FormKind, Set<string>>> = {
+  juice: new Set(["ice", "cubes", "cube", "with"]),
+  smoothie: new Set(["ice", "cubes", "smoothie", "with"]),
+  milkshake: new Set(["ice", "cubes", "milkshake", "with"]),
+  mojito: new Set(["mojito", "ice", "cubes", "crushed", "fresh", "mint", "lime", "leaves", "with", "and"]),
+  soda: new Set(["soft", "drink", "carbonated", "water", "ice", "cubes", "chilled", "sparkling", "with", "soda"]),
+  water: new Set(["mineral", "water", "chilled", "ice", "cold"]),
+  teaDrink: new Set(["hot", "ice", "cubes", "with"]),
+  coffeeHot: new Set(["hot", "ice", "cubes", "with"]),
+  coffeeIced: new Set(["iced", "ice", "cubes", "cold", "with"]),
+};
+
+function stripIgnoredWords(part: string, ignore: Set<string>): string {
+  const words = part
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return "";
+  const kept = words.filter((w) => !ignore.has(w));
+  if (kept.length === 0) return "";
+  return kept.join(" ");
+}
+
+function cleanDrinkFilling(filling: string, form: FormKind, parts: string[]): string {
+  if (form === "water") return "";
+  const ignore = DRINK_IGNORE_WORDS[form];
+  let cleanedParts = parts;
+  if (ignore) {
+    cleanedParts = [];
+    for (const part of parts) {
+      const cleaned = stripIgnoredWords(part, ignore);
+      if (!cleaned) continue;
+      cleanedParts.push(cleaned);
+    }
+  }
+
+  // Drop generic duplicates like "fresh fruit juice" when a specific flavor exists.
+  if (form === "juice" && cleanedParts.length > 1) {
+    cleanedParts = cleanedParts.filter((p) => !/^(fresh )?fruit juice$/i.test(p));
+  }
+
+  // Remove single generic words already contained in a richer part (e.g. "tea" vs "green tea").
+  cleanedParts = cleanedParts.filter((part, idx) => {
+    if (part.trim().split(/\s+/).length !== 1) return true;
+    const word = part.trim().toLowerCase();
+    return !cleanedParts.some((other, j) => j !== idx && other.toLowerCase().includes(word));
+  });
+
+  let result = trimFilling(cleanedParts.join(", "));
+  if (form === "juice" && result && !/\b(juice|nectar|lemonade)\b/i.test(result)) {
+    result = `${result} juice`;
+  }
+  if (form === "smoothie" && result && !/smoothie/i.test(result)) {
+    result = `${result} smoothie`;
+  }
+  if (form === "milkshake" && result && !/milkshake/i.test(result)) {
+    result = `${result} milkshake`;
+  }
+  if (!result) {
+    if (form === "mojito" || form === "soda") return "";
+    return filling ? trimFilling(filling.split(",")[0]) : "";
+  }
+  return result;
+}
+
 function buildFillingText(item: FoodPromptItem, form: FormKind, extraFilling?: string): string {
   const fromLlm = extraFilling ? trimFilling(extraFilling) : "";
   const dictTerms = matchFoodTerms(item).slice(0, 6);
@@ -341,8 +543,9 @@ function buildFillingText(item: FoodPromptItem, form: FormKind, extraFilling?: s
     dictTerms.unshift("seasoned beef burger pieces");
   }
 
+  const preferDict = DRINK_FORMS.has(form) && dictTerms.length > 0;
   let parts: string[] = [];
-  if (fromLlm && /^[\x20-\x7E\u2010-\u203A]+$/.test(fromLlm)) {
+  if (!preferDict && fromLlm && /^[\x20-\x7E\u2010-\u203A]+$/.test(fromLlm)) {
     parts = fromLlm.split(/[,;]/).map((p) => p.trim()).filter(Boolean);
   } else {
     parts = dictTerms.join(", ").split(/[,;]/).map((p) => p.trim()).filter(Boolean);
@@ -367,6 +570,9 @@ function buildFillingText(item: FoodPromptItem, form: FormKind, extraFilling?: s
     return true;
   });
 
+  if (DRINK_FORMS.has(form)) {
+    return cleanDrinkFilling(parts.join(", "), form, parts);
+  }
   return trimFilling(parts.join(", "));
 }
 
@@ -387,6 +593,23 @@ export function buildFoodImagePrompt(item: FoodPromptItem, extraFilling?: string
     sauce: "rich creamy dipping sauce",
     bowl: "fresh ingredients",
     dessert: "sweet toppings",
+    sushiRoll: "fresh salmon, avocado and cucumber",
+    sushiNigiri: "fresh salmon",
+    sushiSashimi: "fresh salmon and tuna",
+    sushiTemaki: "salmon, avocado and cucumber",
+    sushiBowl: "diced salmon, avocado and vegetables",
+    sushiPlatter: "salmon, tuna and avocado",
+    juice: "fresh fruit juice",
+    smoothie: "mixed fruit",
+    milkshake: "vanilla",
+    mojito: "classic",
+    soda: "",
+    water: "",
+    teaDrink: "black tea",
+    coffeeHot: "freshly brewed coffee",
+    coffeeIced: "coffee with milk",
+    hotDrink: "hot beverage",
+    icedDrink: "chilled fresh drink",
     drink: "fresh fruit",
     grilled: "grilled meats and vegetables",
     pasta: "rich sauce",
@@ -436,6 +659,57 @@ export function buildFoodImagePrompt(item: FoodPromptItem, extraFilling?: string
       break;
     case "dessert":
       subject = `a plated Egyptian dessert: ${withFilling}`;
+      break;
+    case "sushiRoll":
+      subject = `a sushi maki roll — sliced pieces of sushi roll showing white sushi rice, dark nori seaweed and ${withFilling} filling, arranged on a black slate sushi board with pickled ginger, wasabi and soy sauce (sushi, not pasta and not a rice plate)`;
+      break;
+    case "sushiNigiri":
+      subject = `two pieces of sushi nigiri — slices of ${withFilling} placed over pressed sushi rice, served on a black slate board with pickled ginger and wasabi`;
+      break;
+    case "sushiSashimi":
+      subject = `fresh sashimi slices of ${withFilling}, elegantly arranged on a black slate board with pickled ginger, wasabi and daikon`;
+      break;
+    case "sushiTemaki":
+      subject = `a sushi temaki hand roll — a crisp nori seaweed cone filled with sushi rice and ${withFilling}, served upright on a wooden board`;
+      break;
+    case "sushiBowl":
+      subject = `a colorful sushi poke bowl filled with sushi rice and ${withFilling}, topped with avocado, sesame seeds and soy sauce`;
+      break;
+    case "sushiPlatter":
+      subject = `a large sushi platter with an assortment of maki rolls and nigiri including ${withFilling}, arranged on a wooden sushi board with wasabi and pickled ginger`;
+      break;
+    case "juice":
+      subject = `a tall clear glass of ${withFilling}, with ice cubes and a fruit garnish, on a rustic wooden table`;
+      break;
+    case "smoothie":
+      subject = `a tall clear glass of thick creamy ${withFilling}, topped with fresh fruit, on a wooden table`;
+      break;
+    case "milkshake":
+      subject = `a tall milkshake glass filled with creamy ${withFilling}, topped with whipped cream and sauce drizzle`;
+      break;
+    case "mojito":
+      subject = `a tall glass of ${withFilling} mojito with crushed ice, fresh mint leaves and lime slices`;
+      break;
+    case "soda":
+      subject = `a tall glass of chilled sparkling soda with ice cubes and bubbles${filling ? `, ${filling} flavor` : ""}`;
+      break;
+    case "water":
+      subject = `a chilled clear glass bottle and a glass of mineral water on a wooden table`;
+      break;
+    case "teaDrink":
+      subject = `a glass cup of hot ${withFilling} on a wooden table`;
+      break;
+    case "coffeeHot":
+      subject = `a ceramic coffee cup of hot ${withFilling}, on a saucer with a spoon beside it`;
+      break;
+    case "coffeeIced":
+      subject = `a tall clear glass of iced ${withFilling}, with ice cubes and milk swirls`;
+      break;
+    case "hotDrink":
+      subject = `a warm cup of ${withFilling} on a wooden table`;
+      break;
+    case "icedDrink":
+      subject = `a tall clear glass of chilled ${withFilling} with ice cubes and a fruit garnish`;
       break;
     case "drink":
       subject = `a refreshing drink served in a tall glass: ${withFilling}`;
